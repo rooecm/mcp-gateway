@@ -1,4 +1,0 @@
-# Dev profile - 与默认配置相同，预留覆盖
-spring:
-  flyway:
-    clean-disabled: false
