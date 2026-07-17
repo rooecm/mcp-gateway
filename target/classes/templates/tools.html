@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>工具管理</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <h2 class="mb-4">工具管理</h2>
+
+        <!-- Create Form -->
+        <div class="card form-section">
+            <div class="card-header">注册工具</div>
+            <div class="card-body">
+                <form th:action="@{/console/tools}" method="post">
+                    <input type="hidden" name="_csrf" th:value="${_csrf?.token}"/>
+
+                    <!-- Basic Fields -->
+                    <h6 class="text-muted mb-3">基本信息</h6>
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">所属集合</label>
+                            <select name="collectionId" class="form-select" required>
+                                <option value="">请选择集合</option>
+                                <option th:each="col : ${collections}" th:value="${col.id}" th:text="${col.name}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">工具名称</label>
+                            <input type="text" name="name" class="form-control" placeholder="例如：get_weather" required/>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">显示名称</label>
+                            <input type="text" name="displayName" class="form-control" placeholder="例如：获取天气" required/>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">协议类型</label>
+                            <select name="protocol" id="protocol" class="form-select" required>
+                                <option value="HTTP">HTTP</option>
+                                <option value="MCP_NATIVE">MCP Native</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">描述</label>
+                            <input type="text" name="description" class="form-control" placeholder="可选"/>
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label">超时(ms)</label>
+                            <input type="number" name="timeoutMs" class="form-control" value="10000"/>
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label">重试次数</label>
+                            <input type="number" name="retryCount" class="form-control" value="2"/>
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label">熔断保护</label>
+                            <div class="form-check form-switch mt-2">
+                                <input type="checkbox" name="circuitBreakerEnabled" value="true" id="cbEnabled" class="form-check-input"/>
+                                <label class="form-check-label" for="cbEnabled">启用</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- HTTP Extension Fields -->
+                    <h6 class="text-muted mb-3 http-field">HTTP 配置</h6>
+                    <div class="row http-field">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Endpoint URL</label>
+                            <input type="text" name="endpoint" class="form-control" placeholder="https://api.example.com/v1/weather"/>
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label">HTTP 方法</label>
+                            <select name="httpMethod" class="form-select">
+                                <option value="GET">GET</option>
+                                <option value="POST">POST</option>
+                                <option value="PUT">PUT</option>
+                                <option value="DELETE">DELETE</option>
+                                <option value="PATCH">PATCH</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">后端认证类型</label>
+                            <select name="backendAuthType" class="form-select">
+                                <option value="NONE">无</option>
+                                <option value="API_KEY">API Key</option>
+                                <option value="BEARER">Bearer Token</option>
+                                <option value="BASIC">Basic Auth</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">后端认证配置</label>
+                            <input type="text" name="backendAuthConfig" class="form-control" placeholder="可选，JSON 格式"/>
+                        </div>
+                    </div>
+
+                    <!-- MCP_NATIVE Extension Fields -->
+                    <h6 class="text-muted mb-3 mcp-native-field" style="display:none;">MCP Native 配置</h6>
+                    <div class="row mcp-native-field" style="display:none;">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Endpoint URL</label>
+                            <input type="text" name="endpoint" class="form-control" placeholder="https://mcp-server.example.com"/>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">传输方式</label>
+                            <select name="transport" class="form-select">
+                                <option value="SSE">SSE</option>
+                                <option value="STREAMABLE">Streamable HTTP</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">上游工具名称</label>
+                            <input type="text" name="upstreamToolName" class="form-control" placeholder="upstream_tool_name"/>
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label">后端认证类型</label>
+                            <select name="backendAuthType" class="form-select">
+                                <option value="NONE">无</option>
+                                <option value="API_KEY">API Key</option>
+                                <option value="BEARER">Bearer Token</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">注册工具</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tool Table -->
+        <div class="card">
+            <div class="card-header">工具列表</div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>名称</th>
+                                <th>显示名称</th>
+                                <th>协议</th>
+                                <th>状态</th>
+                                <th>Endpoint</th>
+                                <th>超时(ms)</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="tool : ${tools}">
+                                <td th:text="${tool.id}"></td>
+                                <td><code th:text="${tool.name}"></code></td>
+                                <td th:text="${tool.displayName}"></td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${tool.protocol == 'HTTP'} ? 'bg-primary' : 'bg-info'"
+                                          th:text="${tool.protocol}"></span>
+                                </td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${tool.status == 'ACTIVE'} ? 'bg-success' : 'bg-secondary'"
+                                          th:text="${tool.status}"></span>
+                                </td>
+                                <td th:text="${tool.endpoint}"></td>
+                                <td th:text="${tool.timeoutMs}"></td>
+                                <td th:text="${tool.createdAt != null ? #temporals.format(tool.createdAt, 'yyyy-MM-dd HH:mm') : ''}"></td>
+                                <td>
+                                    <form th:action="@{/console/tools/{id}/delete(id=${tool.id})}" method="post" class="d-inline"
+                                          onsubmit="return confirm('确定删除此工具吗？关联的扩展和参数映射将一并删除。');">
+                                        <input type="hidden" name="_csrf" th:value="${_csrf?.token}"/>
+                                        <button type="submit" class="btn btn-danger btn-sm">删除</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(tools)}">
+                                <td colspan="9" class="text-center text-muted">暂无工具</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

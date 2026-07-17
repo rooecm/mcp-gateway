@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>OpenAPI 导入</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <h2 class="mb-4">OpenAPI 导入</h2>
+
+        <div class="alert alert-info" role="alert">
+            此功能暂未实现。您可以通过此页面批量导入 OpenAPI 规范定义的 HTTP API 工具。
+        </div>
+
+        <div class="card form-section">
+            <div class="card-header">导入 OpenAPI 规范</div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">OpenAPI JSON / YAML</label>
+                    <textarea class="form-control" rows="10" placeholder='在此粘贴 OpenAPI 规范内容...'></textarea>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">或输入 OpenAPI 文档 URL</label>
+                        <input type="url" class="form-control" placeholder="https://api.example.com/openapi.json"/>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">导入到集合</label>
+                        <select class="form-select" disabled>
+                            <option>请先创建集合</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary" disabled>导入（功能开发中）</button>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">使用说明</div>
+            <div class="card-body">
+                <ol class="mb-0">
+                    <li>将 OpenAPI 3.x 规范的 JSON 或 YAML 内容粘贴到文本区域中</li>
+                    <li>或提供 OpenAPI 文档的 URL 地址</li>
+                    <li>选择要将导入的工具放入哪个集合（命名空间）</li>
+                    <li>点击"导入"按钮，系统将自动解析并创建对应的 HTTP 工具</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

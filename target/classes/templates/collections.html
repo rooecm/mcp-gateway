@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>集合管理</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <h2 class="mb-4">工具集合管理</h2>
+
+        <!-- Create Form -->
+        <div class="card form-section">
+            <div class="card-header">创建集合</div>
+            <div class="card-body">
+                <form th:action="@{/console/collections}" method="post">
+                    <input type="hidden" name="_csrf" th:value="${_csrf?.token}"/>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">集合名称</label>
+                            <input type="text" name="name" class="form-control" placeholder="例如：支付工具集" required/>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">命名空间</label>
+                            <input type="text" name="namespace" class="form-control" placeholder="例如：payment" required/>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">描述</label>
+                            <input type="text" name="description" class="form-control" placeholder="可选"/>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">创建集合</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Collection Table -->
+        <div class="card">
+            <div class="card-header">集合列表</div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>名称</th>
+                                <th>命名空间</th>
+                                <th>描述</th>
+                                <th>状态</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="col : ${collections}">
+                                <td th:text="${col.id}"></td>
+                                <td th:text="${col.name}"></td>
+                                <td><code th:text="${col.namespace}"></code></td>
+                                <td th:text="${col.description}"></td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${col.status == 'ACTIVE'} ? 'bg-success' : 'bg-secondary'"
+                                          th:text="${col.status}"></span>
+                                </td>
+                                <td th:text="${col.createdAt != null ? #temporals.format(col.createdAt, 'yyyy-MM-dd HH:mm') : ''}"></td>
+                                <td>
+                                    <form th:action="@{/console/collections/{id}/delete(id=${col.id})}" method="post" class="d-inline"
+                                          onsubmit="return confirm('确定删除此集合吗？关联的工具将一并删除。');">
+                                        <input type="hidden" name="_csrf" th:value="${_csrf?.token}"/>
+                                        <button type="submit" class="btn btn-danger btn-sm">删除</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(collections)}">
+                                <td colspan="7" class="text-center text-muted">暂无集合</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

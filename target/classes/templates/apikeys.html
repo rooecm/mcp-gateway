@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>API Key 管理</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <h2 class="mb-4">API Key 管理</h2>
+
+        <!-- Create Form -->
+        <div class="card form-section">
+            <div class="card-header">创建 API Key</div>
+            <div class="card-body">
+                <form th:action="@{/console/api-keys}" method="post">
+                    <input type="hidden" name="_csrf" th:value="${_csrf?.token}"/>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">关联客户端</label>
+                            <select name="clientId" class="form-select" required>
+                                <option value="">请选择客户端</option>
+                                <option th:each="client : ${clients}" th:value="${client.id}" th:text="${client.name}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">密钥名称</label>
+                            <input type="text" name="name" class="form-control" placeholder="例如：生产环境密钥" required/>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">过期时间（可选）</label>
+                            <input type="datetime-local" name="expiresAt" class="form-control"/>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">创建密钥</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- API Key Table -->
+        <div class="card">
+            <div class="card-header">密钥列表</div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>前缀</th>
+                                <th>名称</th>
+                                <th>状态</th>
+                                <th>过期时间</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="key : ${apiKeys}">
+                                <td th:text="${key.id}"></td>
+                                <td><code th:text="${key.keyPrefix} + '…'"></code></td>
+                                <td th:text="${key.name}"></td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${key.status == 'ACTIVE'} ? 'bg-success' : (${key.status == 'REVOKED'} ? 'bg-danger' : 'bg-secondary')"
+                                          th:text="${key.status}"></span>
+                                </td>
+                                <td th:text="${key.expiresAt != null ? #temporals.format(key.expiresAt, 'yyyy-MM-dd HH:mm') : '永不过期'}"></td>
+                                <td th:text="${key.createdAt != null ? #temporals.format(key.createdAt, 'yyyy-MM-dd HH:mm') : ''}"></td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <form th:if="${key.status == 'ACTIVE'}" th:action="@{/console/api-keys/{id}/revoke(id=${key.id})}" method="post" class="d-inline">
+                                            <input type="hidden" name="_csrf" th:value="${_csrf?.token}"/>
+                                            <button type="submit" class="btn btn-warning btn-sm">吊销</button>
+                                        </form>
+                                        <form th:action="@{/console/api-keys/{id}/delete(id=${key.id})}" method="post" class="d-inline"
+                                              onsubmit="return confirm('确定删除此 API Key 吗？此操作不可逆。');">
+                                            <input type="hidden" name="_csrf" th:value="${_csrf?.token}"/>
+                                            <button type="submit" class="btn btn-danger btn-sm">删除</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(apiKeys)}">
+                                <td colspan="7" class="text-center text-muted">暂无 API Key</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

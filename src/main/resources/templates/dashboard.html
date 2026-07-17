@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>仪表盘</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <h2 class="mb-4">仪表盘</h2>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card text-white bg-primary">
+                    <div class="card-body">
+                        <h5 class="card-title">工具数量</h5>
+                        <p class="card-text display-4" th:text="${toolCount}">0</p>
+                    </div>
+                    <div class="card-footer">
+                        <a th:href="@{/console/tools}" class="text-white text-decoration-none">管理工具 →</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-white bg-success">
+                    <div class="card-body">
+                        <h5 class="card-title">API Key 数量</h5>
+                        <p class="card-text display-4" th:text="${apiKeyCount}">0</p>
+                    </div>
+                    <div class="card-footer">
+                        <a th:href="@{/console/api-keys}" class="text-white text-decoration-none">管理密钥 →</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-white bg-info">
+                    <div class="card-body">
+                        <h5 class="card-title">集合数量</h5>
+                        <p class="card-text display-4" th:text="${collectionCount}">0</p>
+                    </div>
+                    <div class="card-footer">
+                        <a th:href="@{/console/collections}" class="text-white text-decoration-none">管理集合 →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">快速操作</h5>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a th:href="@{/console/api-keys}" class="btn btn-outline-primary">创建 API Key</a>
+                            <a th:href="@{/console/collections}" class="btn btn-outline-success">创建集合</a>
+                            <a th:href="@{/console/tools}" class="btn btn-outline-info">注册工具</a>
+                            <a th:href="@{/console/authorization}" class="btn btn-outline-warning">配置授权</a>
+                            <a th:href="@{/console/policies}" class="btn btn-outline-danger">安全策略</a>
+                            <a th:href="@{/console/import}" class="btn btn-outline-secondary">导入 OpenAPI</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

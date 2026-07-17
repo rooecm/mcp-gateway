@@ -1,0 +1,27 @@
+package com.mcpgateway.entity;
+
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.relational.core.mapping.Table;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@Table("mcp_tools_http")
+public class ToolHttp {
+
+    @Id
+    private Long id;
+
+    private Long toolId;
+
+    private String endpoint;
+
+    private String httpMethod;
+
+    private String backendAuthType;
+
+    private String backendAuthConfig;
+}
