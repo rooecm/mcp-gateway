@@ -3,9 +3,6 @@ package com.mcpgateway.cluster;
 import io.modelcontextprotocol.common.McpTransportContext;
 import io.modelcontextprotocol.json.McpJsonMapper;
 import io.modelcontextprotocol.json.TypeRef;
-import io.modelcontextprotocol.server.McpTransportContextExtractor;
-import io.modelcontextprotocol.spec.HttpHeaders;
-import io.modelcontextprotocol.spec.McpError;
 import io.modelcontextprotocol.spec.McpSchema;
 import io.modelcontextprotocol.spec.McpStreamableServerSession;
 import io.modelcontextprotocol.spec.McpStreamableServerTransport;
@@ -16,12 +13,7 @@ import io.modelcontextprotocol.util.KeepAliveScheduler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.codec.ServerSentEvent;
-import org.springframework.web.reactive.function.server.RouterFunction;
-import org.springframework.web.reactive.function.server.RouterFunctions;
-import org.springframework.web.reactive.function.server.ServerRequest;
-import org.springframework.web.reactive.function.server.ServerResponse;
 import reactor.core.Disposable;
 import reactor.core.Exceptions;
 import reactor.core.publisher.Flux;
@@ -47,6 +39,12 @@ import java.util.concurrent.ConcurrentHashMap;
  * cannot be proxied across nodes. Only lightweight metadata (sessionId,
  * nodeId, createdAt) is replicated to Redis for monitoring and discovery.
  * <p>
+ * HTTP entry concerns (routing, Accept-header validation, response building)
+ * are handled by {@code McpController}. This provider exposes protocol-level
+ * process methods ({@link #processPostRequest}, {@link #processGetRequest},
+ * {@link #processDeleteRequest}) that return sealed result types, keeping the
+ * provider focused on MCP protocol implementation.
+ * <p>
  * <b>No reflection is used.</b> All SDK internal state is accessed through
  * public API: {@link #setSessionFactory(McpStreamableServerSession.Factory)}
  * receives the session factory injected by {@code McpAsyncServer}, and
@@ -61,9 +59,7 @@ public class RedisSharedTransportProvider implements McpStreamableServerTranspor
     public static final String MESSAGE_EVENT_TYPE = "message";
 
     private final McpJsonMapper jsonMapper;
-    private final String mcpEndpoint;
     private final boolean disallowDelete;
-    private final RouterFunction<?> routerFunction;
     private final RedisSessionRegistry sessionRegistry;
     private final ClusterNodeId clusterNodeId;
 
@@ -72,18 +68,64 @@ public class RedisSharedTransportProvider implements McpStreamableServerTranspor
     private volatile McpStreamableServerSession.Factory sessionFactory;
     private volatile boolean isClosing = false;
 
-    // Context extractor for HTTP request → McpTransportContext
-    private final McpTransportContextExtractor<ServerRequest> contextExtractor;
-
     // Keep-alive scheduler (same mechanism as SDK)
     private final KeepAliveScheduler keepAliveScheduler;
+
+    // ------------------------------------------------------------------
+    //  Sealed result types
+    // ------------------------------------------------------------------
+
+    /**
+     * Result of processing a POST request. Sealed interface ensuring the
+     * controller handles all possible outcomes.
+     */
+    public sealed interface McpPostResult {
+        /** Initialize succeeded — contains the new session ID and JSON-RPC response body. */
+        record InitializeSuccess(String sessionId, String jsonBody) implements McpPostResult {}
+        /** Request accepted (JSON-RPC response or notification from client). */
+        record Accepted() implements McpPostResult {}
+        /** SSE stream for JSON-RPC request responses. */
+        record SseStream(Flux<ServerSentEvent<?>> stream) implements McpPostResult {}
+        /** Error with HTTP status and message. */
+        record Error(HttpStatus status, String message) implements McpPostResult {}
+    }
+
+    /**
+     * Result of processing a GET request. Sealed interface ensuring the
+     * controller handles all possible outcomes.
+     */
+    public sealed interface McpGetResult {
+        /** SSE listening or replay stream. */
+        record SseStream(Flux<ServerSentEvent<?>> stream) implements McpGetResult {}
+        /** Session not found. */
+        record NotFound() implements McpGetResult {}
+        /** Error with HTTP status and message. */
+        record Error(HttpStatus status, String message) implements McpGetResult {}
+    }
+
+    /**
+     * Result of processing a DELETE request. Sealed interface ensuring the
+     * controller handles all possible outcomes.
+     */
+    public sealed interface McpDeleteResult {
+        /** Session deleted successfully. */
+        record Ok() implements McpDeleteResult {}
+        /** Session not found. */
+        record NotFound() implements McpDeleteResult {}
+        /** DELETE method not allowed. */
+        record MethodNotAllowed() implements McpDeleteResult {}
+        /** Error with HTTP status and message. */
+        record Error(HttpStatus status, String message) implements McpDeleteResult {}
+    }
+
+    // ------------------------------------------------------------------
+    //  Constructor
+    // ------------------------------------------------------------------
 
     /**
      * Private constructor — use {@link Builder} to create instances.
      *
-     * @param jsonMapper       the JSON mapper for (de)serialization
-     * @param mcpEndpoint      the HTTP endpoint path (e.g. {@code /mcp})
-     * @param contextExtractor extracts transport context from each request
+     * @param jsonMapper        the JSON mapper for (de)serialization
      * @param disallowDelete    whether DELETE requests should be rejected
      * @param keepAliveInterval keep-alive interval (null to disable)
      * @param sessionRegistry   the Redis session registry
@@ -91,31 +133,18 @@ public class RedisSharedTransportProvider implements McpStreamableServerTranspor
      */
     private RedisSharedTransportProvider(
             McpJsonMapper jsonMapper,
-            String mcpEndpoint,
-            McpTransportContextExtractor<ServerRequest> contextExtractor,
             boolean disallowDelete,
             Duration keepAliveInterval,
             RedisSessionRegistry sessionRegistry,
             ClusterNodeId clusterNodeId) {
         Assert.notNull(jsonMapper, "JsonMapper must not be null");
-        Assert.notNull(mcpEndpoint, "Message endpoint must not be null");
-        Assert.notNull(contextExtractor, "Context extractor must not be null");
         Assert.notNull(sessionRegistry, "SessionRegistry must not be null");
         Assert.notNull(clusterNodeId, "ClusterNodeId must not be null");
 
         this.jsonMapper = jsonMapper;
-        this.mcpEndpoint = mcpEndpoint;
-        this.contextExtractor = contextExtractor;
         this.disallowDelete = disallowDelete;
         this.sessionRegistry = sessionRegistry;
         this.clusterNodeId = clusterNodeId;
-
-        // Build the router function with GET/POST/DELETE handlers
-        this.routerFunction = RouterFunctions.route()
-                .GET(this.mcpEndpoint, this::handleGet)
-                .POST(this.mcpEndpoint, this::handlePost)
-                .DELETE(this.mcpEndpoint, this::handleDelete)
-                .build();
 
         // Set up keep-alive scheduler (identical to SDK)
         if (keepAliveInterval != null) {
@@ -189,234 +218,237 @@ public class RedisSharedTransportProvider implements McpStreamableServerTranspor
     }
 
     // ------------------------------------------------------------------
-    //  RouterFunction accessor
+    //  Protocol-level process methods
     // ------------------------------------------------------------------
 
     /**
-     * Returns the WebFlux router function that defines the transport's HTTP
-     * endpoints (GET / POST / DELETE on {@code mcpEndpoint}).
+     * Processes a POST request containing a JSON-RPC message. Handles
+     * initialize, request, response, and notification message types.
+     * <p>
+     * The caller (typically {@code McpController}) is responsible for
+     * validating the Accept header and extracting the session ID from
+     * the MCP-Session-Id header.
      *
-     * @return the configured router function
+     * @param body             the raw JSON-RPC request body
+     * @param sessionId        the session ID from the MCP-Session-Id header (may be null)
+     * @param transportContext the transport context for security propagation
+     * @return a {@link McpPostResult} describing the outcome
      */
-    public RouterFunction<?> getRouterFunction() {
-        return this.routerFunction;
-    }
+    public Mono<McpPostResult> processPostRequest(
+            String body, String sessionId, McpTransportContext transportContext) {
 
-    // ------------------------------------------------------------------
-    //  HTTP handlers
-    // ------------------------------------------------------------------
-
-    /**
-     * Handles GET requests — opens a listening SSE stream for an existing
-     * session. Optionally replays missed events if {@code Last-Event-ID}
-     * header is present.
-     */
-    private Mono<ServerResponse> handleGet(ServerRequest request) {
         if (isClosing) {
-            return ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE)
-                    .bodyValue("Server is shutting down");
+            return Mono.<McpPostResult>just(new McpPostResult.Error(
+                            HttpStatus.SERVICE_UNAVAILABLE, "Server is shutting down"))
+                    .contextWrite(ctx -> ctx.put(McpTransportContext.KEY, transportContext));
         }
 
-        McpTransportContext transportContext = this.contextExtractor.extract(request);
+        if (body == null || body.isBlank()) {
+            return Mono.<McpPostResult>just(new McpPostResult.Error(
+                            HttpStatus.BAD_REQUEST, "Empty request body"))
+                    .contextWrite(ctx -> ctx.put(McpTransportContext.KEY, transportContext));
+        }
 
         return Mono.defer(() -> {
-            List<MediaType> acceptHeaders = request.headers().asHttpHeaders().getAccept();
-            if (!acceptHeaders.contains(MediaType.TEXT_EVENT_STREAM)) {
-                return ServerResponse.badRequest().build();
-            }
-            if (request.headers().header(HttpHeaders.MCP_SESSION_ID).isEmpty()) {
-                return ServerResponse.badRequest().build();
-            }
+            try {
+                McpSchema.JSONRPCMessage message =
+                        McpSchema.deserializeJsonRpcMessage(jsonMapper, body);
 
-            String sessionId = request.headers().asHttpHeaders().getFirst(HttpHeaders.MCP_SESSION_ID);
-            McpStreamableServerSession session = this.sessions.get(sessionId);
-            if (session == null) {
-                return ServerResponse.notFound().build();
-            }
+                // --- Initialize request ---
+                if (message instanceof McpSchema.JSONRPCRequest jsonrpcRequest
+                        && jsonrpcRequest.method().equals(McpSchema.METHOD_INITIALIZE)) {
 
-            // Replay missed events if Last-Event-ID is present
-            if (!request.headers().header(HttpHeaders.LAST_EVENT_ID).isEmpty()) {
-                String lastId = request.headers().asHttpHeaders().getFirst(HttpHeaders.LAST_EVENT_ID);
-                return ServerResponse.ok()
-                        .contentType(MediaType.TEXT_EVENT_STREAM)
-                        .body(session.replay(lastId)
-                                        .contextWrite(ctx -> ctx.put(McpTransportContext.KEY, transportContext)),
-                                ServerSentEvent.class);
-            }
+                    var typeReference = new TypeRef<McpSchema.InitializeRequest>() {};
+                    McpSchema.InitializeRequest initializeRequest =
+                            jsonMapper.convertValue(jsonrpcRequest.params(), typeReference);
 
-            // Create a new listening SSE stream
-            return ServerResponse.ok()
-                    .contentType(MediaType.TEXT_EVENT_STREAM)
-                    .body(Flux.<ServerSentEvent<?>>create(sink -> {
-                                SseTransport sessionTransport = new SseTransport(sink);
-                                McpStreamableServerSession.McpStreamableServerSessionStream listeningStream =
-                                        session.listeningStream(sessionTransport);
-                                sink.onDispose(listeningStream::close);
+                    McpStreamableServerSession.McpStreamableServerSessionInit init =
+                            this.sessionFactory.startSession(initializeRequest);
+
+                    sessions.put(init.session().getId(), init.session());
+
+                    // Register in Redis
+                    Mono<Void> redisRegister = sessionRegistry.register(init.session().getId()).then();
+
+                    return init.initResult()
+                            .flatMap(initializeResult -> redisRegister.thenReturn(initializeResult))
+                            .<McpPostResult>map(initializeResult -> {
+                                McpSchema.JSONRPCResponse jsonrpcResponse = new McpSchema.JSONRPCResponse(
+                                        McpSchema.JSONRPC_VERSION,
+                                        jsonrpcRequest.id(),
+                                        initializeResult,
+                                        null);
+                                try {
+                                    String jsonResponse = this.jsonMapper.writeValueAsString(jsonrpcResponse);
+                                    return new McpPostResult.InitializeSuccess(init.session().getId(), jsonResponse);
+                                } catch (IOException e) {
+                                    logger.warn("Failed to serialize initResponse", e);
+                                    throw Exceptions.propagate(e);
+                                }
+                            });
+                }
+
+                // --- Non-initialize: require session ID ---
+                if (sessionId == null || sessionId.isBlank()) {
+                    return Mono.<McpPostResult>just(new McpPostResult.Error(
+                            HttpStatus.BAD_REQUEST, "Session ID missing"));
+                }
+
+                McpStreamableServerSession session = sessions.get(sessionId);
+                if (session == null) {
+                    return Mono.<McpPostResult>just(new McpPostResult.Error(
+                            HttpStatus.NOT_FOUND, "Session not found: " + sessionId));
+                }
+
+                // --- JSON-RPC Response from client ---
+                if (message instanceof McpSchema.JSONRPCResponse jsonrpcResponse) {
+                    return session.accept(jsonrpcResponse)
+                            .then(Mono.<McpPostResult>just(new McpPostResult.Accepted()));
+                }
+
+                // --- JSON-RPC Notification from client ---
+                if (message instanceof McpSchema.JSONRPCNotification jsonrpcNotification) {
+                    return session.accept(jsonrpcNotification)
+                            .then(Mono.<McpPostResult>just(new McpPostResult.Accepted()));
+                }
+
+                // --- JSON-RPC Request (non-initialize) -> SSE response stream ---
+                if (message instanceof McpSchema.JSONRPCRequest jsonrpcRequest) {
+                    Flux<ServerSentEvent<?>> sseFlux = Flux.<ServerSentEvent<?>>create(sink -> {
+                                SseTransport st = new SseTransport(sink);
+                                Mono<Void> stream = session.responseStream(jsonrpcRequest, st);
+                                Disposable streamSubscription = stream
+                                        .onErrorComplete(err -> {
+                                            sink.error(err);
+                                            return true;
+                                        })
+                                        .contextWrite(sink.contextView())
+                                        .subscribe();
+                                sink.onCancel(streamSubscription);
                             })
-                            .contextWrite(ctx -> ctx.put(McpTransportContext.KEY, transportContext)),
-                            ServerSentEvent.class);
-        }).contextWrite(ctx -> ctx.put(McpTransportContext.KEY, transportContext));
+                            .contextWrite(ctx -> ctx.put(McpTransportContext.KEY, transportContext));
+                    return Mono.<McpPostResult>just(new McpPostResult.SseStream(sseFlux));
+                }
+
+                // --- Unknown message type ---
+                return Mono.<McpPostResult>just(new McpPostResult.Error(
+                        HttpStatus.BAD_REQUEST, "Unknown message type"));
+
+            } catch (IllegalArgumentException | IOException e) {
+                logger.error("Failed to deserialize message: {}", e.getMessage());
+                return Mono.<McpPostResult>just(new McpPostResult.Error(
+                        HttpStatus.BAD_REQUEST, "Invalid message format"));
+            }
+        })
+        .contextWrite(ctx -> ctx.put(McpTransportContext.KEY, transportContext));
     }
 
     /**
-     * Handles POST requests — processes incoming JSON-RPC messages from
-     * clients. Supports initialize, request, response, and notification
-     * message types.
+     * Processes a GET request to open a listening SSE stream for an existing
+     * session. Optionally replays missed events if {@code lastEventId} is
+     * present.
+     *
+     * @param sessionId        the session ID
+     * @param lastEventId      the Last-Event-ID header value (null if not present)
+     * @param transportContext the transport context for security propagation
+     * @return a {@link McpGetResult} describing the outcome
      */
-    private Mono<ServerResponse> handlePost(ServerRequest request) {
+    public Mono<McpGetResult> processGetRequest(
+            String sessionId, String lastEventId, McpTransportContext transportContext) {
+
         if (isClosing) {
-            return ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE)
-                    .bodyValue("Server is shutting down");
+            return Mono.<McpGetResult>just(new McpGetResult.Error(
+                            HttpStatus.SERVICE_UNAVAILABLE, "Server is shutting down"))
+                    .contextWrite(ctx -> ctx.put(McpTransportContext.KEY, transportContext));
         }
 
-        McpTransportContext transportContext = this.contextExtractor.extract(request);
-
-        // Validate Accept header — must include both JSON and SSE
-        List<MediaType> acceptHeaders = request.headers().asHttpHeaders().getAccept();
-        if (!(acceptHeaders.contains(MediaType.APPLICATION_JSON)
-                && acceptHeaders.contains(MediaType.TEXT_EVENT_STREAM))) {
-            return ServerResponse.badRequest().build();
+        if (sessionId == null || sessionId.isBlank()) {
+            return Mono.<McpGetResult>just(new McpGetResult.Error(
+                            HttpStatus.BAD_REQUEST, "Session ID missing"))
+                    .contextWrite(ctx -> ctx.put(McpTransportContext.KEY, transportContext));
         }
 
-        return request.bodyToMono(String.class)
-                .<ServerResponse>flatMap(body -> {
-                    try {
-                        McpSchema.JSONRPCMessage message =
-                                McpSchema.deserializeJsonRpcMessage(jsonMapper, body);
+        McpStreamableServerSession session = sessions.get(sessionId);
+        if (session == null) {
+            return Mono.<McpGetResult>just(new McpGetResult.NotFound())
+                    .contextWrite(ctx -> ctx.put(McpTransportContext.KEY, transportContext));
+        }
 
-                        // --- Initialize request ---
-                        if (message instanceof McpSchema.JSONRPCRequest jsonrpcRequest
-                                && jsonrpcRequest.method().equals(McpSchema.METHOD_INITIALIZE)) {
-
-                            var typeReference = new TypeRef<McpSchema.InitializeRequest>() {};
-                            McpSchema.InitializeRequest initializeRequest =
-                                    jsonMapper.convertValue(jsonrpcRequest.params(), typeReference);
-
-                            McpStreamableServerSession.McpStreamableServerSessionInit init =
-                                    this.sessionFactory.startSession(initializeRequest);
-
-                            sessions.put(init.session().getId(), init.session());
-
-                            // Register in Redis
-                            Mono<Void> redisRegister = sessionRegistry.register(init.session().getId()).then();
-
-                            return init.initResult()
-                                    .flatMap(initializeResult -> redisRegister.thenReturn(initializeResult))
-                                    .map(initializeResult -> {
-                                        McpSchema.JSONRPCResponse jsonrpcResponse = new McpSchema.JSONRPCResponse(
-                                                McpSchema.JSONRPC_VERSION,
-                                                jsonrpcRequest.id(),
-                                                initializeResult,
-                                                null);
-                                        try {
-                                            return this.jsonMapper.writeValueAsString(jsonrpcResponse);
-                                        } catch (IOException e) {
-                                            logger.warn("Failed to serialize initResponse", e);
-                                            throw Exceptions.propagate(e);
-                                        }
-                                    })
-                                    .flatMap(initResult -> ServerResponse.ok()
-                                            .contentType(MediaType.APPLICATION_JSON)
-                                            .header(HttpHeaders.MCP_SESSION_ID, init.session().getId())
-                                            .bodyValue(initResult));
+        // Replay missed events if Last-Event-ID is present
+        if (lastEventId != null && !lastEventId.isBlank()) {
+            Flux<ServerSentEvent<?>> sseFlux = session.replay(lastEventId)
+                    .<ServerSentEvent<?>>map(msg -> {
+                        try {
+                            return ServerSentEvent.builder()
+                                    .event(MESSAGE_EVENT_TYPE)
+                                    .data(jsonMapper.writeValueAsString(msg))
+                                    .build();
+                        } catch (IOException e) {
+                            throw Exceptions.propagate(e);
                         }
+                    })
+                    .contextWrite(ctx -> ctx.put(McpTransportContext.KEY, transportContext));
+            return Mono.<McpGetResult>just(new McpGetResult.SseStream(sseFlux))
+                    .contextWrite(ctx -> ctx.put(McpTransportContext.KEY, transportContext));
+        }
 
-                        // --- Non-initialize: require session ID ---
-                        if (request.headers().header(HttpHeaders.MCP_SESSION_ID).isEmpty()) {
-                            return ServerResponse.badRequest()
-                                    .bodyValue(new McpError("Session ID missing"));
-                        }
-
-                        String sessionId = request.headers().asHttpHeaders().getFirst(HttpHeaders.MCP_SESSION_ID);
-                        McpStreamableServerSession session = sessions.get(sessionId);
-                        if (session == null) {
-                            return ServerResponse.status(HttpStatus.NOT_FOUND)
-                                    .bodyValue(new McpError("Session not found: " + sessionId));
-                        }
-
-                        // --- JSON-RPC Response from client ---
-                        if (message instanceof McpSchema.JSONRPCResponse jsonrpcResponse) {
-                            return session.accept(jsonrpcResponse)
-                                    .then(ServerResponse.accepted().build());
-                        }
-
-                        // --- JSON-RPC Notification from client ---
-                        if (message instanceof McpSchema.JSONRPCNotification jsonrpcNotification) {
-                            return session.accept(jsonrpcNotification)
-                                    .then(ServerResponse.accepted().build());
-                        }
-
-                        // --- JSON-RPC Request (non-initialize) → SSE response stream ---
-                        if (message instanceof McpSchema.JSONRPCRequest jsonrpcRequest) {
-                            return ServerResponse.ok()
-                                    .contentType(MediaType.TEXT_EVENT_STREAM)
-                                    .body(Flux.<ServerSentEvent<?>>create(sink -> {
-                                                SseTransport st = new SseTransport(sink);
-                                                Mono<Void> stream = session.responseStream(jsonrpcRequest, st);
-                                                Disposable streamSubscription = stream
-                                                        .onErrorComplete(err -> {
-                                                            sink.error(err);
-                                                            return true;
-                                                        })
-                                                        .contextWrite(sink.contextView())
-                                                        .subscribe();
-                                                sink.onCancel(streamSubscription);
-                                            })
-                                            .contextWrite(ctx -> ctx.put(McpTransportContext.KEY, transportContext)),
-                                            ServerSentEvent.class);
-                        }
-
-                        // --- Unknown message type ---
-                        return ServerResponse.badRequest()
-                                .bodyValue(new McpError("Unknown message type"));
-
-                    } catch (IllegalArgumentException | IOException e) {
-                        logger.error("Failed to deserialize message: {}", e.getMessage());
-                        return ServerResponse.badRequest()
-                                .bodyValue(new McpError("Invalid message format"));
-                    }
+        // Create a new listening SSE stream
+        Flux<ServerSentEvent<?>> sseFlux = Flux.<ServerSentEvent<?>>create(sink -> {
+                    SseTransport sessionTransport = new SseTransport(sink);
+                    McpStreamableServerSession.McpStreamableServerSessionStream listeningStream =
+                            session.listeningStream(sessionTransport);
+                    sink.onDispose(listeningStream::close);
                 })
-                .switchIfEmpty(ServerResponse.badRequest().build())
+                .contextWrite(ctx -> ctx.put(McpTransportContext.KEY, transportContext));
+        return Mono.<McpGetResult>just(new McpGetResult.SseStream(sseFlux))
                 .contextWrite(ctx -> ctx.put(McpTransportContext.KEY, transportContext));
     }
 
     /**
-     * Handles DELETE requests — removes a session.
+     * Processes a DELETE request to remove a session.
+     *
+     * @param sessionId        the session ID
+     * @param transportContext the transport context for security propagation
+     * @return a {@link McpDeleteResult} describing the outcome
      */
-    private Mono<ServerResponse> handleDelete(ServerRequest request) {
+    public Mono<McpDeleteResult> processDeleteRequest(
+            String sessionId, McpTransportContext transportContext) {
+
         if (isClosing) {
-            return ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE)
-                    .bodyValue("Server is shutting down");
+            return Mono.<McpDeleteResult>just(new McpDeleteResult.Error(
+                            HttpStatus.SERVICE_UNAVAILABLE, "Server is shutting down"))
+                    .contextWrite(ctx -> ctx.put(McpTransportContext.KEY, transportContext));
         }
 
-        McpTransportContext transportContext = this.contextExtractor.extract(request);
+        if (sessionId == null || sessionId.isBlank()) {
+            return Mono.<McpDeleteResult>just(new McpDeleteResult.Error(
+                            HttpStatus.BAD_REQUEST, "Session ID missing"))
+                    .contextWrite(ctx -> ctx.put(McpTransportContext.KEY, transportContext));
+        }
 
-        return Mono.defer(() -> {
-            if (request.headers().header(HttpHeaders.MCP_SESSION_ID).isEmpty()) {
-                return ServerResponse.badRequest().build();
-            }
-            if (this.disallowDelete) {
-                return ServerResponse.status(HttpStatus.METHOD_NOT_ALLOWED).build();
-            }
+        if (this.disallowDelete) {
+            return Mono.<McpDeleteResult>just(new McpDeleteResult.MethodNotAllowed())
+                    .contextWrite(ctx -> ctx.put(McpTransportContext.KEY, transportContext));
+        }
 
-            String sessionId = request.headers().asHttpHeaders().getFirst(HttpHeaders.MCP_SESSION_ID);
-            McpStreamableServerSession session = this.sessions.get(sessionId);
-            if (session == null) {
-                return ServerResponse.notFound().build();
-            }
+        McpStreamableServerSession session = this.sessions.get(sessionId);
+        if (session == null) {
+            return Mono.<McpDeleteResult>just(new McpDeleteResult.NotFound())
+                    .contextWrite(ctx -> ctx.put(McpTransportContext.KEY, transportContext));
+        }
 
-            // Delete the session locally, then remove from Redis
-            Mono<Void> redisRemove = sessionRegistry.remove(sessionId).then();
+        // Delete the session locally, then remove from Redis
+        Mono<Void> redisRemove = sessionRegistry.remove(sessionId).then();
 
-            return session.delete()
-                    .then(redisRemove)
-                    .doOnSuccess(v -> {
-                        sessions.remove(sessionId);
-                        logger.info("Session {} deleted (node={})",
-                                sessionId, clusterNodeId.getNodeId());
-                    })
-                    .then(ServerResponse.ok().build());
-        }).contextWrite(ctx -> ctx.put(McpTransportContext.KEY, transportContext));
+        return session.delete()
+                .then(redisRemove)
+                .doOnSuccess(v -> {
+                    sessions.remove(sessionId);
+                    logger.info("Session {} deleted (node={})",
+                            sessionId, clusterNodeId.getNodeId());
+                })
+                .<McpDeleteResult>thenReturn(new McpDeleteResult.Ok())
+                .contextWrite(ctx -> ctx.put(McpTransportContext.KEY, transportContext));
     }
 
     // ------------------------------------------------------------------
@@ -491,9 +523,6 @@ public class RedisSharedTransportProvider implements McpStreamableServerTranspor
     public static class Builder {
 
         private McpJsonMapper jsonMapper;
-        private String mcpEndpoint = "/mcp";
-        private McpTransportContextExtractor<ServerRequest> contextExtractor =
-                serverRequest -> McpTransportContext.EMPTY;
         private boolean disallowDelete;
         private Duration keepAliveInterval;
         private RedisSessionRegistry sessionRegistry;
@@ -511,30 +540,6 @@ public class RedisSharedTransportProvider implements McpStreamableServerTranspor
         public Builder jsonMapper(McpJsonMapper jsonMapper) {
             Assert.notNull(jsonMapper, "McpJsonMapper must not be null");
             this.jsonMapper = jsonMapper;
-            return this;
-        }
-
-        /**
-         * Sets the HTTP endpoint path.
-         *
-         * @param mcpEndpoint the endpoint path (default {@code /mcp})
-         * @return this builder
-         */
-        public Builder mcpEndpoint(String mcpEndpoint) {
-            Assert.notNull(mcpEndpoint, "Message endpoint must not be null");
-            this.mcpEndpoint = mcpEndpoint;
-            return this;
-        }
-
-        /**
-         * Sets the context extractor for HTTP request → transport context.
-         *
-         * @param contextExtractor the extractor (default returns {@link McpTransportContext#EMPTY})
-         * @return this builder
-         */
-        public Builder contextExtractor(McpTransportContextExtractor<ServerRequest> contextExtractor) {
-            Assert.notNull(contextExtractor, "contextExtractor must not be null");
-            this.contextExtractor = contextExtractor;
             return this;
         }
 
@@ -588,11 +593,8 @@ public class RedisSharedTransportProvider implements McpStreamableServerTranspor
          * @return a new {@link RedisSharedTransportProvider}
          */
         public RedisSharedTransportProvider build() {
-            Assert.notNull(mcpEndpoint, "Message endpoint must be set");
             return new RedisSharedTransportProvider(
                     jsonMapper == null ? McpJsonMapper.getDefault() : jsonMapper,
-                    mcpEndpoint,
-                    contextExtractor,
                     disallowDelete,
                     keepAliveInterval,
                     sessionRegistry,
