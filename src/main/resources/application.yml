@@ -41,8 +41,9 @@ spring:
 
   data:
     redis:
-      host: ${REDIS_HOST:localhost}
-      port: ${REDIS_PORT:6379}
+      host: 192.168.2.10
+      port: 6379
+      password: 123456
       timeout: 2000ms
       repositories:
         enabled: false
