@@ -14,11 +14,11 @@ VALUES ('Echo Service', 'HTTP echo testing tools', 'echo', 'ACTIVE');
 
 -- 4. HTTP 工具（基表）
 INSERT INTO mcp_tools (collection_id, name, display_name, description, protocol, status, timeout_ms, retry_count, circuit_breaker_enabled)
-VALUES (1, 'echo__httpbin_get', 'HTTPBin GET', 'Calls httpbin.org/get endpoint with query parameters. Useful for testing HTTP connectivity and parameter passing.', 'HTTP', 'ACTIVE', 10000, 2, FALSE);
+VALUES (1, 'echo__httpbin_get', 'HTTPBin GET', 'Calls httpbin.codingide.com/get endpoint with query parameters. Useful for testing HTTP connectivity and parameter passing.', 'HTTP', 'ACTIVE', 10000, 2, FALSE);
 
 -- 5. HTTP 扩展表
 INSERT INTO mcp_tools_http (tool_id, endpoint, http_method, backend_auth_type, backend_auth_config)
-VALUES (1, 'https://httpbin.org/get', 'GET', 'NONE', NULL);
+VALUES (1, 'https://httpbin.codingide.com/get', 'GET', 'NONE', NULL);
 
 -- 6. 参数映射
 INSERT INTO mcp_tool_param_mappings (tool_id, mcp_param_name, backend_param_name, param_type, param_description, param_location, required)
