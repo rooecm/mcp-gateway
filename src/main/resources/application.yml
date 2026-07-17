@@ -7,7 +7,7 @@ spring:
 
   # Exclude Spring AI's McpServerStreamableHttpWebFluxAutoConfiguration so that
   # our own ClusterTransportConfig is the sole provider of the transport
-  # provider and router function beans (RedisSharedTransportProvider).
+  # provider bean (RedisSharedTransportProvider). HTTP entry is handled by McpController.
   autoconfigure:
     exclude:
       - org.springframework.ai.mcp.server.autoconfigure.McpServerStreamableHttpWebFluxAutoConfiguration
@@ -24,8 +24,6 @@ spring:
           resource: true
         tool-change-notification: true
         resource-change-notification: true
-        streamable-http:
-          mcp-endpoint: /mcp
 
   r2dbc:
     url: r2dbc:h2:mem:///mcp_gateway?options=MODE=MySQL%3BDATABASE_TO_LOWER=TRUE%3BDB_CLOSE_DELAY=-1
@@ -59,8 +57,6 @@ mcp:
       ttl-minutes: 5
       max-size: 10000
     resilience:
-      http-timeout-ms: 10000
-      mcp-timeout-ms: 30000
       retry-default: 2
       circuit-breaker-failure-rate: 50
       circuit-breaker-wait-duration-ms: 30000
