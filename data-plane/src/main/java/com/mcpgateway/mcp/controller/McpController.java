@@ -1,9 +1,9 @@
 package com.mcpgateway.mcp.controller;
 
-import com.mcpgateway.cluster.RedisSharedTransportProvider;
-import com.mcpgateway.cluster.RedisSharedTransportProvider.McpPostResult;
-import com.mcpgateway.cluster.RedisSharedTransportProvider.McpGetResult;
-import com.mcpgateway.cluster.RedisSharedTransportProvider.McpDeleteResult;
+import com.mcpgateway.cluster.McpDeleteResult;
+import com.mcpgateway.cluster.McpGetResult;
+import com.mcpgateway.cluster.McpPostResult;
+import com.mcpgateway.cluster.McpTransportRequestProcessor;
 import io.modelcontextprotocol.common.McpTransportContext;
 import io.modelcontextprotocol.spec.HttpHeaders;
 import io.modelcontextprotocol.spec.McpError;
@@ -29,7 +29,7 @@ import java.util.Map;
 /**
  * REST controller that serves as the HTTP entry point for MCP Streamable HTTP
  * protocol requests. Delegates all protocol logic to
- * {@link RedisSharedTransportProvider} and maps the sealed result types to
+ * {@link McpTransportRequestProcessor} and maps the sealed result types to
  * HTTP responses.
  * <p>
  * Endpoints:
@@ -45,10 +45,10 @@ import java.util.Map;
 @RequestMapping("${mcp.gateway.cluster.transport.mcp-endpoint:/mcp}")
 public class McpController {
 
-    private final RedisSharedTransportProvider provider;
+    private final McpTransportRequestProcessor requestProcessor;
 
-    public McpController(RedisSharedTransportProvider provider) {
-        this.provider = provider;
+    public McpController(McpTransportRequestProcessor requestProcessor) {
+        this.requestProcessor = requestProcessor;
     }
 
     // ------------------------------------------------------------------
@@ -91,7 +91,7 @@ public class McpController {
 
         McpTransportContext transportContext = extractTransportContext(exchange);
 
-        return provider.processPostRequest(body, sessionId, transportContext)
+        return requestProcessor.processPostRequest(body, sessionId, transportContext)
                 .map(this::toPostResponseEntity);
     }
 
@@ -129,7 +129,7 @@ public class McpController {
 
         McpTransportContext transportContext = extractTransportContext(exchange);
 
-        return provider.processGetRequest(sessionId, lastEventId, transportContext)
+        return requestProcessor.processGetRequest(sessionId, lastEventId, transportContext)
                 .map(this::toGetResponseEntity);
     }
 
@@ -155,7 +155,7 @@ public class McpController {
 
         McpTransportContext transportContext = extractTransportContext(exchange);
 
-        return provider.processDeleteRequest(sessionId, transportContext)
+        return requestProcessor.processDeleteRequest(sessionId, transportContext)
                 .map(this::toDeleteResponseEntity);
     }
 
