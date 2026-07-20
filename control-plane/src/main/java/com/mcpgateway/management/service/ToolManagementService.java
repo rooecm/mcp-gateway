@@ -16,7 +16,7 @@ import com.mcpgateway.repository.ToolHttpRepository;
 import com.mcpgateway.repository.ToolMcpNativeRepository;
 import com.mcpgateway.repository.ToolOutputMappingRepository;
 import com.mcpgateway.repository.ToolParamMappingRepository;
-import com.mcpgateway.mcp.tool.McpToolRegistrationService;
+import com.mcpgateway.common.port.ToolRegistrationPort;
 import com.mcpgateway.repository.ToolRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,7 +40,7 @@ public class ToolManagementService {
     private final ToolOutputMappingRepository toolOutputMappingRepository;
     private final ToolCollectionRepository toolCollectionRepository;
     private final CryptoUtils cryptoUtils;
-    private final McpToolRegistrationService toolRegistrationService;
+    private final ToolRegistrationPort toolRegistrationService;
 
     public ToolManagementService(ToolRepository toolRepository,
                                 ToolHttpRepository toolHttpRepository,
@@ -49,7 +49,7 @@ public class ToolManagementService {
                                 ToolOutputMappingRepository toolOutputMappingRepository,
                                 ToolCollectionRepository toolCollectionRepository,
                                 CryptoUtils cryptoUtils,
-                                McpToolRegistrationService toolRegistrationService) {
+                                ToolRegistrationPort toolRegistrationService) {
         this.toolRepository = toolRepository;
         this.toolHttpRepository = toolHttpRepository;
         this.toolMcpNativeRepository = toolMcpNativeRepository;

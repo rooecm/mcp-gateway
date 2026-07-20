@@ -1,6 +1,7 @@
 package com.mcpgateway.mcp.tool;
 
 import com.mcpgateway.cluster.ClusterToolSyncPublisher;
+import com.mcpgateway.common.port.ToolRegistrationPort;
 import com.mcpgateway.entity.Tool;
 import com.mcpgateway.gateway.model.ToolExecutionResult;
 import com.mcpgateway.mcp.converter.ToolDefinitionBuilder;
@@ -34,7 +35,7 @@ import java.util.function.BiFunction;
  * an MCP registration issue.
  */
 @Service
-public class McpToolRegistrationService {
+public class McpToolRegistrationService implements ToolRegistrationPort {
 
     private static final Logger log = LoggerFactory.getLogger(McpToolRegistrationService.class);
 

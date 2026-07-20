@@ -5,7 +5,7 @@ import com.mcpgateway.management.dto.CollectionDto;
 import com.mcpgateway.management.dto.OpenApiImportRequestDto;
 import com.mcpgateway.management.dto.ToolCreateRequestDto;
 import com.mcpgateway.management.dto.ToolDto;
-import com.mcpgateway.mcp.converter.OpenApiToToolConverter;
+import com.mcpgateway.management.converter.OpenApiToToolConverter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

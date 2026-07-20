@@ -1,4 +1,4 @@
-package com.mcpgateway.mcp.converter;
+package com.mcpgateway.management.converter;
 
 import com.mcpgateway.management.dto.ParamMappingDto;
 import com.mcpgateway.management.dto.ToolCreateRequestDto;
