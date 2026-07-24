@@ -1,0 +1,133 @@
+{
+  "summary": {
+    "projectName": "mcp-gateway",
+    "locale": "zh-CN",
+    "modelId": "agent-work-loop-v4",
+    "reportContractVersion": 24,
+    "overview": "该项目是一个结构清晰的 Java 21 / Spring Boot 多模块 MCP 网关，具备 Maven 构建、Docker Compose 基础设施和少量单元测试。但项目缺少开发者/Agent 入口文档、变更验收路径、自动化质量门禁和可复用的学习机制，整体处于辅助编码（L2）阶段。本次评审无可用会话证据，结论仅基于静态项目检查。",
+    "aiAgentPractice": {
+      "inspectedSurfaces": [
+        "Plugins"
+      ],
+      "coverageRows": [
+        {
+          "surface": "Plugins",
+          "scopes": [
+            "Plugin"
+          ],
+          "count": 2,
+          "paths": [
+            "better-loop",
+            "qoder-create-plugin"
+          ]
+        }
+      ]
+    },
+    "suggestions": [],
+    "assignmentSummaries": [],
+    "dimensions": [
+      {
+        "id": "task-understanding",
+        "label": "任务理解",
+        "score": 42,
+        "summary": "无 README、AGENTS.md 或任务路由文档；Agent 必须从源码和 pom.xml 描述推断项目结构与任务边界。",
+        "findingRefs": [
+          "missing-agent-entrypoint-context-routing"
+        ]
+      },
+      {
+        "id": "controlled-execution",
+        "label": "可控执行",
+        "score": 45,
+        "summary": "Maven 和 Docker Compose 提供了基本构建与基础设施路径，但缺少显式环境搭建文档、运行时版本固定和权限边界。",
+        "findingRefs": []
+      },
+      {
+        "id": "change-validation",
+        "label": "改动验证",
+        "score": 38,
+        "summary": "仅 data-plane 模块有 4 个测试文件覆盖传输层；其余模块无测试，无 lint/静态分析，无变更到检查的路由映射。",
+        "findingRefs": [
+          "sparse-test-surface-no-validation-routing",
+          "no-quality-security-enforcement"
+        ]
+      },
+      {
+        "id": "reliable-delivery",
+        "label": "可靠交付",
+        "score": 35,
+        "summary": "开发直接在 main 分支进行，无 PR/MR 流程、无分支保护、无验收路径、无回滚文档。",
+        "findingRefs": [
+          "no-merge-acceptance-path",
+          "no-quality-security-enforcement"
+        ]
+      },
+      {
+        "id": "learning-capture",
+        "label": "经验沉淀",
+        "score": 35,
+        "summary": "无可观察的会话事件、无自动化循环、无历史改进记录；学习捕获尚不适用。",
+        "findingRefs": []
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "missing-agent-entrypoint-context-routing",
+      "title": "缺少 Agent/开发者入口文档与上下文路由",
+      "severity": "High",
+      "reason": "项目无 README、AGENTS.md 或任何导航文档。Agent 和新开发者无法从文档获知模块职责、高风险区域、任务路由和验证命令，必须遍历全部源码推断项目结构，显著增加任务理解成本和出错风险。",
+      "expectedOutput": [
+        "创建一个 80-150 行的 AGENTS.md，包含项目定位、模块路由、命令指针和高风险区域。"
+      ],
+      "expectedArtifact": "AGENTS.md",
+      "aiFixPrompt": "/better-loop fix this issue\n\n为项目创建一个简洁的 AGENTS.md 入口文件（80-150行），包含：项目定位、模块职责表、常用命令（构建/测试/运行）、高风险区域标注、以及深入文档链接。\n\n## Validation\n\n- 确认 AGENTS.md 存在且内容覆盖四个模块的职责\n- 确认包含构建和测试命令\n- 确认标注了安全策略和集群传输等高风险区域",
+      "dimensionRefs": [
+        "task-understanding"
+      ]
+    },
+    {
+      "id": "no-merge-acceptance-path",
+      "title": "直接在 main 分支开发，无变更验收路径",
+      "severity": "High",
+      "reason": "Git 历史显示所有提交直接推送到 main，无 PR/MR 流程、无分支保护规则、无预合并验证。Agent 或开发者产生的变更可在无任何审查或自动检查的情况下进入主干，交付风险不可控。",
+      "expectedOutput": [
+        "配置 main 分支保护和至少一个预合并验证检查。"
+      ],
+      "expectedArtifact": "分支保护配置 + CI 检查",
+      "aiFixPrompt": "/better-loop fix this issue\n\n建立最小变更验收路径：1) 在托管平台配置 main 分支保护（至少要求 PR 合并）；2) 添加一个基础 CI 检查（如 mvn verify）作为合并前置条件。\n\n## Validation\n\n- 确认 main 分支不再接受直接推送\n- 确认至少一个自动化检查在合并前运行",
+      "dimensionRefs": [
+        "reliable-delivery"
+      ]
+    },
+    {
+      "id": "sparse-test-surface-no-validation-routing",
+      "title": "测试覆盖面极窄且无变更到验证的路由",
+      "severity": "Medium",
+      "reason": "103 个源文件中仅 4 个测试文件（均位于 data-plane 传输层），shared、control-plane、app 模块无任何测试。无 lint、静态分析或覆盖率工具。Agent 修改代码后无法获得快速、有针对性的反馈，变更质量依赖人工审查。",
+      "expectedOutput": [
+        "为 shared 和 control-plane 模块添加基础测试，并记录变更到检查的映射。"
+      ],
+      "expectedArtifact": "测试文件 + 验证路由文档",
+      "aiFixPrompt": "/better-loop fix this issue\n\n扩展测试覆盖面：1) 为 shared 模块的 repository 和 entity 层添加基础测试；2) 为 control-plane 的核心 service 添加单元测试；3) 在 AGENTS.md 或构建文档中记录模块到测试命令的映射。\n\n## Validation\n\n- mvn test 覆盖至少 3 个模块\n- 每个核心 service 至少有 1 个测试类",
+      "dimensionRefs": [
+        "change-validation"
+      ]
+    },
+    {
+      "id": "no-quality-security-enforcement",
+      "title": "无自动化质量门禁或安全扫描",
+      "severity": "Medium",
+      "reason": "项目无 CI/CD 流水线、无静态分析（SpotBugs/SonarQube）、无依赖漏洞扫描、无密钥检测。application.yml 中包含明文 Redis 密码、管理员凭据和默认加密密钥。规则仅存在于代码惯例中，无任何机械化执行。",
+      "expectedOutput": [
+        "在构建生命周期中集成至少一个机械化质量或安全检查，并外部化敏感凭据。"
+      ],
+      "expectedArtifact": "Maven 插件配置 + 外部化凭据",
+      "aiFixPrompt": "/better-loop fix this issue\n\n添加最小质量门禁：1) 引入 maven-enforcer-plugin 或 SpotBugs 进行基础静态检查；2) 将明文凭据迁移到环境变量或密钥管理；3) 配置依赖检查插件（如 OWASP dependency-check）。\n\n## Validation\n\n- mvn verify 阶段包含至少一个静态分析或安全检查\n- application.yml 不再包含明文密码",
+      "dimensionRefs": [
+        "change-validation",
+        "reliable-delivery"
+      ]
+    }
+  ]
+}

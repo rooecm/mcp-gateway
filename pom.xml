@@ -20,14 +20,20 @@
     <description>MCP Gateway</description>
 
     <modules>
-        <module>shared</module>
-        <module>data-plane</module>
-        <module>control-plane</module>
-        <module>app</module>
+        <module>mcp-common</module>
+        <module>mcp-storage</module>
+        <module>mcp-security</module>
+        <module>mcp-registry</module>
+        <module>mcp-adapter</module>
+        <module>mcp-runtime</module>
+        <module>mcp-admin</module>
+        <module>mcp-gateway</module>
     </modules>
 
     <properties>
         <java.version>21</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <spring-ai.version>1.1.2</spring-ai.version>
         <resilience4j.version>2.3.0</resilience4j.version>
     </properties>
@@ -41,6 +47,46 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+            <dependency>
+                <groupId>com.mcpgateway</groupId>
+                <artifactId>mcp-common</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.mcpgateway</groupId>
+                <artifactId>mcp-storage</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.mcpgateway</groupId>
+                <artifactId>mcp-security</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.mcpgateway</groupId>
+                <artifactId>mcp-registry</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.mcpgateway</groupId>
+                <artifactId>mcp-adapter</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.mcpgateway</groupId>
+                <artifactId>mcp-runtime</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.mcpgateway</groupId>
+                <artifactId>mcp-admin</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.mcpgateway</groupId>
+                <artifactId>mcp-gateway-app</artifactId>
+                <version>${project.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 
@@ -51,7 +97,6 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>
                     <configuration>
-                        <proc>full</proc>
                         <annotationProcessorPaths>
                             <path>
                                 <groupId>org.projectlombok</groupId>
