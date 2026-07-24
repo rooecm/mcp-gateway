@@ -2,8 +2,8 @@
 
 <cite>
 **本文引用的文件**   
-- [application.yml](file://mcp-gateway/src/main/resources/application.yml)
-- [application-dev.yml](file://mcp-gateway/src/main/resources/application-dev.yml)
+- [application.yml](file://mcp-gateway-app/src/main/resources/application.yml)
+- [application-dev.yml](file://mcp-gateway-app/src/main/resources/application-dev.yml)
 - [ClusterRedisConfig.java](file://mcp-registry/src/main/java/com/mcpgateway/config/ClusterRedisConfig.java)
 - [CacheConfig.java](file://mcp-security/src/main/java/com/mcpgateway/config/CacheConfig.java)
 - [RedisSessionRegistry.java](file://mcp-runtime/src/main/java/com/mcpgateway/session/RedisSessionRegistry.java)
@@ -13,9 +13,10 @@
 
 ## 更新摘要
 **变更内容**   
-- 更新了Redis连接配置，主机地址改为192.168.2.10，端口6379
-- 启用了密码认证(123456)，影响所有依赖Redis的分布式组件
-- 更新了会话管理、速率限制和集群同步等组件的配置说明
+- Redis连接配置已标准化，统一服务器地址为192.168.2.10:6379
+- 启用密码认证(123456)，增强系统安全性
+- 所有分布式组件（会话管理、共享传输、缓存层、速率限制）均使用统一的Redis连接配置
+- 更新了安全配置和部署指南中的相关说明
 
 ## 目录
 1. [简介](#简介)
@@ -34,7 +35,7 @@
 ## 简介
 本文件面向MCP Gateway的Redis使用，提供从单机到集群的完整配置指南。内容覆盖连接池参数、序列化策略、超时设置、缓存与会话存储、分布式锁（限流）等关键场景；并给出主从复制、哨兵模式与集群模式的部署建议，以及连接监控、内存管理、性能调优、密码认证、SSL加密、网络安全、故障转移、数据持久化与备份恢复等运维要点。
 
-**已更新** Redis连接配置已调整为：主机地址192.168.2.10，端口6379，启用密码认证(123456)。此变更影响了会话管理、速率限制和集群同步等所有分布式组件的连接配置。
+**已更新** Redis连接配置已标准化：主机地址192.168.2.10，端口6379，启用密码认证(123456)。此变更影响了会话管理、速率限制和集群同步等所有分布式组件的连接配置，提升了系统的安全性和一致性。
 
 ## 项目结构
 本项目在配置层通过Spring Boot配置文件与Java配置类共同完成Redis相关能力：
@@ -54,8 +55,8 @@ B --> F["限流策略<br/>RedisRateLimitPolicy"]
 ```
 
 图表来源
-- [application.yml](file://mcp-gateway/src/main/resources/application.yml)
-- [application-dev.yml](file://mcp-gateway/src/main/resources/application-dev.yml)
+- [application.yml](file://mcp-gateway-app/src/main/resources/application.yml)
+- [application-dev.yml](file://mcp-gateway-app/src/main/resources/application-dev.yml)
 - [ClusterRedisConfig.java](file://mcp-registry/src/main/java/com/mcpgateway/config/ClusterRedisConfig.java)
 - [RedisSharedTransportProvider.java](file://mcp-runtime/src/main/java/com/mcpgateway/session/RedisSharedTransportProvider.java)
 - [RedisSessionRegistry.java](file://mcp-runtime/src/main/java/com/mcpgateway/session/RedisSessionRegistry.java)
@@ -63,8 +64,8 @@ B --> F["限流策略<br/>RedisRateLimitPolicy"]
 - [RedisRateLimitPolicy.java](file://mcp-security/src/main/java/com/mcpgateway/security/policy/RedisRateLimitPolicy.java)
 
 章节来源
-- [application.yml](file://mcp-gateway/src/main/resources/application.yml)
-- [application-dev.yml](file://mcp-gateway/src/main/resources/application-dev.yml)
+- [application.yml](file://mcp-gateway-app/src/main/resources/application.yml)
+- [application-dev.yml](file://mcp-gateway-app/src/main/resources/application-dev.yml)
 - [ClusterRedisConfig.java](file://mcp-registry/src/main/java/com/mcpgateway/config/ClusterRedisConfig.java)
 - [RedisSharedTransportProvider.java](file://mcp-runtime/src/main/java/com/mcpgateway/session/RedisSharedTransportProvider.java)
 - [RedisSessionRegistry.java](file://mcp-runtime/src/main/java/com/mcpgateway/session/RedisSessionRegistry.java)
@@ -84,12 +85,12 @@ B --> F["限流策略<br/>RedisRateLimitPolicy"]
 - 安全限流
   - RedisRateLimitPolicy：利用Redis原子操作实现分布式限流，保障网关稳定性。
 
-**已更新** 所有组件现在都使用新的Redis连接配置：主机192.168.2.10:6379，密码123456。
+**已更新** 所有组件现在都使用标准化的Redis连接配置：主机192.168.2.10:6379，密码123456，确保系统的一致性和安全性。
 
 章节来源
 - [ClusterRedisConfig.java](file://mcp-registry/src/main/java/com/mcpgateway/config/ClusterRedisConfig.java)
-- [application.yml](file://mcp-gateway/src/main/resources/application.yml)
-- [application-dev.yml](file://mcp-gateway/src/main/resources/application-dev.yml)
+- [application.yml](file://mcp-gateway-app/src/main/resources/application.yml)
+- [application-dev.yml](file://mcp-gateway-app/src/main/resources/application-dev.yml)
 - [RedisSessionRegistry.java](file://mcp-runtime/src/main/java/com/mcpgateway/session/RedisSessionRegistry.java)
 - [RedisSharedTransportProvider.java](file://mcp-runtime/src/main/java/com/mcpgateway/session/RedisSharedTransportProvider.java)
 - [CacheConfig.java](file://mcp-security/src/main/java/com/mcpgateway/config/CacheConfig.java)
@@ -139,7 +140,7 @@ Cfg --> R
   - 若启用集群，则按集群节点集合初始化集群连接工厂；否则初始化单机连接工厂。
   - 注入序列化器与超时策略，暴露RedisTemplate供业务使用。
 
-**已更新** Redis连接配置已更新为：主机地址192.168.2.10，端口6379，启用密码认证123456。
+**已更新** Redis连接配置已标准化为：主机地址192.168.2.10，端口6379，启用密码认证123456，确保所有组件使用统一的连接参数。
 
 ```mermaid
 sequenceDiagram
@@ -161,13 +162,13 @@ RT-->>App : 就绪
 
 图表来源
 - [ClusterRedisConfig.java](file://mcp-registry/src/main/java/com/mcpgateway/config/ClusterRedisConfig.java)
-- [application.yml](file://mcp-gateway/src/main/resources/application.yml)
-- [application-dev.yml](file://mcp-gateway/src/main/resources/application-dev.yml)
+- [application.yml](file://mcp-gateway-app/src/main/resources/application.yml)
+- [application-dev.yml](file://mcp-gateway-app/src/main/resources/application-dev.yml)
 
 章节来源
 - [ClusterRedisConfig.java](file://mcp-registry/src/main/java/com/mcpgateway/config/ClusterRedisConfig.java)
-- [application.yml](file://mcp-gateway/src/main/resources/application.yml)
-- [application-dev.yml](file://mcp-gateway/src/main/resources/application-dev.yml)
+- [application.yml](file://mcp-gateway-app/src/main/resources/application.yml)
+- [application-dev.yml](file://mcp-gateway-app/src/main/resources/application-dev.yml)
 
 ### 会话存储（RedisSessionRegistry）
 - 职责
@@ -181,7 +182,7 @@ RT-->>App : 就绪
   - 合理设置TTL与过期策略，避免热点Key倾斜。
   - 对大对象进行压缩或拆分，控制单Key体积。
 
-**已更新** 会话存储现在连接到192.168.2.10:6379，使用密码123456进行认证。
+**已更新** 会话存储现在连接到标准化的Redis服务器192.168.2.10:6379，使用密码123456进行认证，确保会话数据的安全性。
 
 ```mermaid
 flowchart TD
@@ -208,7 +209,7 @@ Remove --> End
   - 幂等处理与去重，避免重复消费。
   - 背压与限流，防止突发流量打满Redis。
 
-**已更新** 共享传输现在连接到192.168.2.10:6379，使用密码123456进行认证。
+**已更新** 共享传输现在连接到标准化的Redis服务器192.168.2.10:6379，使用密码123456进行认证，确保跨实例通信的安全性。
 
 ```mermaid
 sequenceDiagram
@@ -237,7 +238,7 @@ Sub->>NodeB : 执行业务同步逻辑
   - 值序列化采用稳定格式（如JSON），兼容升级。
   - 针对热点Key设置较短TTL与随机抖动，降低雪崩风险。
 
-**已更新** 缓存配置现在连接到192.168.2.10:6379，使用密码123456进行认证。
+**已更新** 缓存配置现在连接到标准化的Redis服务器192.168.2.10:6379，使用密码123456进行认证，确保缓存数据的安全性。
 
 ```mermaid
 classDiagram
@@ -265,7 +266,7 @@ class CacheConfig {
   - 失败快速返回，避免阻塞上游请求。
   - 结合本地缓存做粗粒度限流，减少Redis压力。
 
-**已更新** 分布式限流现在连接到192.168.2.10:6379，使用密码123456进行认证。
+**已更新** 分布式限流现在连接到标准化的Redis服务器192.168.2.10:6379，使用密码123456进行认证，确保限流数据的准确性和安全性。
 
 ```mermaid
 flowchart TD
@@ -290,7 +291,7 @@ Allow --> End
   - 会话、传输、限流、缓存均依赖统一的RedisTemplate/连接工厂。
   - 各模块通过独立的Key前缀与命名空间解耦。
 
-**已更新** 所有模块现在都使用相同的Redis连接配置：192.168.2.10:6379，密码123456。
+**已更新** 所有模块现在都使用相同的标准化Redis连接配置：192.168.2.10:6379，密码123456，确保系统的一致性和安全性。
 
 ```mermaid
 graph LR
@@ -302,8 +303,8 @@ Cfg --> Cch["CacheConfig"]
 ```
 
 图表来源
-- [application.yml](file://mcp-gateway/src/main/resources/application.yml)
-- [application-dev.yml](file://mcp-gateway/src/main/resources/application-dev.yml)
+- [application.yml](file://mcp-gateway-app/src/main/resources/application.yml)
+- [application-dev.yml](file://mcp-gateway-app/src/main/resources/application-dev.yml)
 - [ClusterRedisConfig.java](file://mcp-registry/src/main/java/com/mcpgateway/config/ClusterRedisConfig.java)
 - [RedisSessionRegistry.java](file://mcp-runtime/src/main/java/com/mcpgateway/session/RedisSessionRegistry.java)
 - [RedisSharedTransportProvider.java](file://mcp-runtime/src/main/java/com/mcpgateway/session/RedisSharedTransportProvider.java)
@@ -311,8 +312,8 @@ Cfg --> Cch["CacheConfig"]
 - [CacheConfig.java](file://mcp-security/src/main/java/com/mcpgateway/config/CacheConfig.java)
 
 章节来源
-- [application.yml](file://mcp-gateway/src/main/resources/application.yml)
-- [application-dev.yml](file://mcp-gateway/src/main/resources/application-dev.yml)
+- [application.yml](file://mcp-gateway-app/src/main/resources/application.yml)
+- [application-dev.yml](file://mcp-gateway-app/src/main/resources/application-dev.yml)
 - [ClusterRedisConfig.java](file://mcp-registry/src/main/java/com/mcpgateway/config/ClusterRedisConfig.java)
 - [RedisSessionRegistry.java](file://mcp-runtime/src/main/java/com/mcpgateway/session/RedisSessionRegistry.java)
 - [RedisSharedTransportProvider.java](file://mcp-runtime/src/main/java/com/mcpgateway/session/RedisSharedTransportProvider.java)
@@ -390,11 +391,11 @@ end
   - 使用VPC/安全组/防火墙白名单限制访问源。
   - 对Redis端口与API端口分别隔离。
 
-**已更新** 密码认证已从禁用状态启用，当前配置使用密码123456。
+**已更新** 密码认证已从禁用状态启用，当前配置使用密码123456，所有分布式组件都需要正确的认证配置。
 
 章节来源
-- [application.yml](file://mcp-gateway/src/main/resources/application.yml)
-- [application-dev.yml](file://mcp-gateway/src/main/resources/application-dev.yml)
+- [application.yml](file://mcp-gateway-app/src/main/resources/application.yml)
+- [application-dev.yml](file://mcp-gateway-app/src/main/resources/application-dev.yml)
 
 ## 故障转移、持久化与备份恢复
 - 故障转移
@@ -420,14 +421,14 @@ end
   - 慢查询日志、INFO/CLUSTER INFO、KEYS/SCAN谨慎使用。
   - 结合APM与链路追踪，定位热点Key与异常调用链。
 
-**已更新** 连接问题排查时需特别注意新的Redis连接配置：192.168.2.10:6379，密码123456。
+**已更新** 连接问题排查时需特别注意新的标准化Redis连接配置：192.168.2.10:6379，密码123456。
 
 章节来源
-- [application.yml](file://mcp-gateway/src/main/resources/application.yml)
-- [application-dev.yml](file://mcp-gateway/src/main/resources/application-dev.yml)
+- [application.yml](file://mcp-gateway-app/src/main/resources/application.yml)
+- [application-dev.yml](file://mcp-gateway-app/src/main/resources/application-dev.yml)
 - [ClusterRedisConfig.java](file://mcp-registry/src/main/java/com/mcpgateway/config/ClusterRedisConfig.java)
 
 ## 结论
 通过将连接、序列化、超时、连接池等集中在配置层，并以ClusterRedisConfig统一装配，MCP Gateway实现了灵活的Redis接入能力。在此基础上，会话、共享传输、缓存与限流四大模块各司其职，既保证了功能完备，又具备良好的可扩展性与可观测性。
 
-**已更新** 随着Redis连接配置更新为192.168.2.10:6379并启用密码认证(123456)，所有分布式组件都需要确保正确的连接配置。生产环境建议结合高可用部署、严格的安全策略与完善的监控告警，持续优化性能与稳定性。
+**已更新** 随着Redis连接配置标准化为192.168.2.10:6379并启用密码认证(123456)，所有分布式组件都需要确保正确的连接配置。生产环境建议结合高可用部署、严格的安全策略与完善的监控告警，持续优化性能与稳定性。
