@@ -1,0 +1,8 @@
+schema_version: 1
+module_path: mcp_runtime
+title: MCP 运行时：HTTP/SSE 传输与 Redis 共享会话管理
+scope:
+    - mcp-runtime/
+source_files: []
+depends_on: []
+related_to: []

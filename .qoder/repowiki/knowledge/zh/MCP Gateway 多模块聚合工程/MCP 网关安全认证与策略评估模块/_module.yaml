@@ -1,0 +1,8 @@
+schema_version: 1
+module_path: mcp_security
+title: MCP 网关安全认证与策略评估模块
+scope:
+    - mcp-security/
+source_files: []
+depends_on: []
+related_to: []

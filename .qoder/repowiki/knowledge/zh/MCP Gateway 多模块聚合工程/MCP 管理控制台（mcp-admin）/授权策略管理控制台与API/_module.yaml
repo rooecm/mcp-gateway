@@ -1,0 +1,17 @@
+schema_version: 1
+module_path: mcp_admin/authorization_policy
+title: 授权策略管理控制台与API
+scope:
+    - mcp-admin/src/main/java/com/mcpgateway/management/controller/AuthorizationController.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/controller/ConsoleAuthorizationController.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/controller/PolicyController.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/controller/ConsolePolicyController.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/dto/AuthorizationCreateRequestDto.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/dto/AuthorizationDto.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/dto/PolicyCreateRequestDto.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/dto/PolicyDto.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/service/AuthorizationService.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/service/PolicyManagementService.java
+source_files: []
+depends_on: []
+related_to: []

@@ -1,0 +1,12 @@
+schema_version: 1
+module_path: mcp_admin/api_key_management
+title: API Key 管理模块
+scope:
+    - mcp-admin/src/main/java/com/mcpgateway/management/controller/ApiKeyController.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/controller/ConsoleApiKeyController.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/dto/ApiKeyCreateRequestDto.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/dto/ApiKeyDto.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/service/ApiKeyManagementService.java
+source_files: []
+depends_on: []
+related_to: []

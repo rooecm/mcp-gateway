@@ -1,0 +1,8 @@
+schema_version: 1
+module_path: mcp_gateway_app
+title: MCP Gateway Spring Boot 应用入口与配置
+scope:
+    - mcp-gateway-app/
+source_files: []
+depends_on: []
+related_to: []

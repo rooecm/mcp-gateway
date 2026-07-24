@@ -1,0 +1,11 @@
+schema_version: 1
+module_path: mcp_admin/shared_and_ui
+title: 管理控制台共享组件与视图层
+scope:
+    - mcp-admin/src/main/java/com/mcpgateway/management/controller/CsrfTokenModelAdvice.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/controller/DashboardController.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/controller/LoginController.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/dto/ParamMappingDto.java
+source_files: []
+depends_on: []
+related_to: []

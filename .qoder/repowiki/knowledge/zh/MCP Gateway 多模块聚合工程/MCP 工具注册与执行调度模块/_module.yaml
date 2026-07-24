@@ -1,0 +1,8 @@
+schema_version: 1
+module_path: mcp_registry
+title: MCP 工具注册与执行调度模块
+scope:
+    - mcp-registry/
+source_files: []
+depends_on: []
+related_to: []

@@ -1,0 +1,8 @@
+schema_version: 1
+module_path: mcp_common
+title: MCP 网关公共基础模块
+scope:
+    - mcp-common/
+source_files: []
+depends_on: []
+related_to: []

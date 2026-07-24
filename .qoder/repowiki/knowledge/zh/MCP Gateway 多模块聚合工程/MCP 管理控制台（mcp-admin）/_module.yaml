@@ -1,0 +1,8 @@
+schema_version: 1
+module_path: mcp_admin
+title: MCP 管理控制台（mcp-admin）
+scope:
+    - mcp-admin/
+source_files: []
+depends_on: []
+related_to: []

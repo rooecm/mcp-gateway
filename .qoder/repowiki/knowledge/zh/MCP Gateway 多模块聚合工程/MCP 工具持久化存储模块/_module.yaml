@@ -1,0 +1,8 @@
+schema_version: 1
+module_path: mcp_storage
+title: MCP 工具持久化存储模块
+scope:
+    - mcp-storage/
+source_files: []
+depends_on: []
+related_to: []

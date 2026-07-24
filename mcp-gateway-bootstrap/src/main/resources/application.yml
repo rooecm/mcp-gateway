@@ -1,0 +1,67 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: mcp-gateway
+
+  r2dbc:
+    url: r2dbc:mysql://192.168.2.10:3306/mcp_gateway?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+
+  flyway:
+    url: jdbc:mysql://192.168.2.10:3306/mcp_gateway?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true
+    user: root
+    password: 123456
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+
+  data:
+    redis:
+      host: 192.168.2.10
+      port: 6379
+      password: 123456
+      timeout: 2000ms
+      repositories:
+        enabled: false
+
+  thymeleaf:
+    cache: false  # 开发环境关闭缓存
+
+mcp:
+  gateway:
+    encryption-key: ${GATEWAY_ENCRYPTION_KEY:default-encryption-key-change-me-32ch}
+    hmac-secret: ${GATEWAY_HMAC_SECRET:default-hmac-secret-change-me}
+    auth-cache:
+      ttl-minutes: 5
+      max-size: 10000
+    resilience:
+      retry-default: 2
+      circuit-breaker-failure-rate: 50
+      circuit-breaker-wait-duration-ms: 30000
+    admin:
+      username: admin
+      password: admin123
+    cluster:
+      session-ttl: 3600s  # Session 在 Redis 中的 TTL
+      transport:
+        mcp-endpoint: /mcp  # MCP HTTP 端点路径
+        keep-alive-interval: 30s  # KeepAlive 间隔（null 或不设置则禁用）
+        disallow-delete: false  # 是否禁止 DELETE 请求删除 session
+
+management:
+  health:
+    redis:
+      enabled: false  # Redis 不可用时不影响整体健康状态
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,info,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.mcpgateway: DEBUG

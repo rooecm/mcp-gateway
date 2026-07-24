@@ -1,0 +1,11 @@
+schema_version: 1
+module_path: mcp_admin/openapi_import
+title: OpenAPI 规范导入工具
+scope:
+    - mcp-admin/src/main/java/com/mcpgateway/management/controller/OpenApiImportController.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/converter/OpenApiToToolConverter.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/dto/OpenApiImportRequestDto.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/service/OpenApiImportService.java
+source_files: []
+depends_on: []
+related_to: []

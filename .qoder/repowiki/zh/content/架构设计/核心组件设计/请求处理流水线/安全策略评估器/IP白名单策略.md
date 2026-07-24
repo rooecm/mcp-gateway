@@ -124,7 +124,7 @@ Filter-->>Client : "放行或拒绝"
 
 ## 详细组件分析
 
-## IP白名单策略（IpWhitelistPolicy）
+### IP白名单策略（IpWhitelistPolicy）
 - 职责
   - 根据当前请求的客户端IP与已配置的允许列表进行匹配判定。
   - 支持IPv4、IPv6与CIDR网段表达式，提供精确匹配与范围匹配能力。
@@ -171,7 +171,7 @@ Reject --> End
 章节来源
 - [IpWhitelistPolicy.java](file://src/main/java/com/mcpgateway/security/policy/IpWhitelistPolicy.java)
 
-## 策略评估器（ReactiveSecurityPolicyEvaluator）
+### 策略评估器（ReactiveSecurityPolicyEvaluator）
 - 职责
   - 在响应式流中顺序执行多个策略，任一策略拒绝则短路返回。
   - 聚合各策略的结果，形成统一的评估结果对象。
@@ -224,7 +224,7 @@ ReactiveSecurityPolicyEvaluator --> PolicyResult : "产出"
 - [PolicyEvaluationContext.java](file://src/main/java/com/mcpgateway/security/policy/PolicyEvaluationContext.java)
 - [PolicyResult.java](file://src/main/java/com/mcpgateway/security/policy/PolicyResult.java)
 
-## 过滤器与认证管理器（ApiKeyAuthWebFilter / ApiKeyReactiveAuthenticationManager）
+### 过滤器与认证管理器（ApiKeyAuthWebFilter / ApiKeyReactiveAuthenticationManager）
 - 职责
   - 过滤器负责从请求中提取必要信息（如客户端IP），构造评估上下文并委托认证管理器。
   - 认证管理器协调认证与策略评估，将结果写入安全上下文，决定是否放行。
@@ -328,7 +328,7 @@ IP白名单策略通过清晰的组件划分与响应式评估链路，实现了
 
 ## 附录
 
-## 支持的IP地址格式与匹配规则
+### 支持的IP地址格式与匹配规则
 - IPv4：点分十进制格式，例如“192.168.1.1”。
 - IPv6：十六进制冒号分隔格式，支持压缩写法，例如“::1”、“2001:db8::1”。
 - CIDR网段：IP/前缀长度，例如“10.0.0.0/24”、“2001:db8::/48”。
@@ -340,7 +340,7 @@ IP白名单策略通过清晰的组件划分与响应式评估链路，实现了
 章节来源
 - [IpWhitelistPolicy.java](file://src/main/java/com/mcpgateway/security/policy/IpWhitelistPolicy.java)
 
-## 配置方法与示例
+### 配置方法与示例
 - 配置项建议
   - 白名单开关：启用/禁用IP白名单策略。
   - 允许列表：包含IPv4、IPv6与CIDR条目。
@@ -354,7 +354,7 @@ IP白名单策略通过清晰的组件划分与响应式评估链路，实现了
 章节来源
 - [application.yml](file://src/main/resources/application.yml)
 
-## 动态更新机制与缓存策略
+### 动态更新机制与缓存策略
 - 动态更新
   - 通过配置中心或管理接口推送新策略，触发内存缓存刷新。
   - 支持灰度发布与回滚，确保平滑过渡。
@@ -367,7 +367,7 @@ IP白名单策略通过清晰的组件划分与响应式评估链路，实现了
 
 [本节为通用指导，不直接分析具体文件]
 
-## 常见使用场景
+### 常见使用场景
 - 数据中心内网访问：仅允许特定网段访问敏感工具或服务。
 - 合作伙伴接入：限定合作方出口IP或网段，增强安全性。
 - 多租户隔离：按租户维度维护独立白名单，实现细粒度控制。
@@ -375,7 +375,7 @@ IP白名单策略通过清晰的组件划分与响应式评估链路，实现了
 
 [本节为通用指导，不直接分析具体文件]
 
-## 扩展方案
+### 扩展方案
 - IP地址解析
   - 支持从多级代理头解析真实IP，考虑可信代理链与跳数限制。
   - 提供解析失败的回退策略与告警。
@@ -388,7 +388,7 @@ IP白名单策略通过清晰的组件划分与响应式评估链路，实现了
 
 [本节为通用指导，不直接分析具体文件]
 
-## 策略评估的性能指标与监控方法
+### 策略评估的性能指标与监控方法
 - 指标建议
   - 评估耗时：P50/P95/P99延迟。
   - 命中率与拒绝率：按策略维度统计。

@@ -162,7 +162,7 @@ Filter-->>Client : "放行或拒绝响应"
 
 ## 详细组件分析
 
-## IpWhitelistPolicy 实现原理
+### IpWhitelistPolicy 实现原理
 - 职责定位
   - 作为SecurityPolicy的具体实现，负责基于客户端来源IP进行白名单匹配。
   - 与ToolAccessPolicy配合，参与工具级访问控制的综合决策。
@@ -214,7 +214,7 @@ Deny --> End
 - [PolicyEvaluationContext.java](file://src/main/java/com/mcpgateway/security/policy/PolicyEvaluationContext.java)
 - [PolicyResult.java](file://src/main/java/com/mcpgateway/security/policy/PolicyResult.java)
 
-## 策略评估与集成
+### 策略评估与集成
 - 评估器角色
   - ReactiveSecurityPolicyEvaluator负责串联多个SecurityPolicy实例，按顺序或短路逻辑执行，汇总PolicyResult。
 - 组合策略
@@ -274,7 +274,7 @@ ReactiveSecurityPolicyEvaluator --> PolicyResult : "返回结果"
 - [ApiKeyAuthWebFilter.java](file://src/main/java/com/mcpgateway/security/filter/ApiKeyAuthWebFilter.java)
 - [ApiKeyReactiveAuthenticationManager.java](file://src/main/java/com/mcpgateway/security/manager/ApiKeyReactiveAuthenticationManager.java)
 
-## 配置参数与规则定义
+### 配置参数与规则定义
 - 配置位置
   - application.yml中可定义全局安全策略开关、默认白名单规则、缓存参数等。
   - 数据库表结构由V1__init_schema.sql定义，初始数据由V2__seed_data.sql提供，便于动态管理策略。
@@ -301,7 +301,7 @@ ReactiveSecurityPolicyEvaluator --> PolicyResult : "返回结果"
 - [V1__init_schema.sql](file://src/main/resources/db/migration/V1__init_schema.sql)
 - [V2__seed_data.sql](file://src/main/resources/db/migration/V2__seed_data.sql)
 
-## 使用案例与最佳实践
+### 使用案例与最佳实践
 - 保护敏感接口
   - 为敏感工具配置严格的IP白名单，仅允许内部网段访问。
   - 结合ApiKey认证与IP白名单双重校验，提升安全性。

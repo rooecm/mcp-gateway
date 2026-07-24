@@ -1,0 +1,17 @@
+schema_version: 1
+module_path: mcp_admin/collection_tool_crud
+title: 工具与集合管理控制台（CRUD 控制器与服务）
+scope:
+    - mcp-admin/src/main/java/com/mcpgateway/management/controller/CollectionController.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/controller/ConsoleCollectionController.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/controller/ToolController.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/controller/ConsoleToolController.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/dto/CollectionCreateRequestDto.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/dto/CollectionDto.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/dto/ToolCreateRequestDto.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/dto/ToolDto.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/service/CollectionManagementService.java
+    - mcp-admin/src/main/java/com/mcpgateway/management/service/ToolManagementService.java
+source_files: []
+depends_on: []
+related_to: []

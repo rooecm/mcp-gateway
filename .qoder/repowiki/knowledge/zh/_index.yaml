@@ -1,0 +1,176 @@
+# 知识卡导出索引文件
+schema_version: 1
+locale: zh-CN
+branch: main
+nodes_managed: true
+exported_at: "2026-07-24T13:57:27Z"
+modules:
+    "":
+        dir_name: MCP Gateway 多模块聚合工程
+        title: MCP Gateway 多模块聚合工程
+        scope:
+            - pom.xml
+            - .gitignore
+            - docker-compose.yml
+        source_files: []
+        children:
+            - mcp_adapter
+            - mcp_admin
+            - mcp_common
+            - mcp_gateway_app
+            - mcp_registry
+            - mcp_runtime
+            - mcp_security
+            - mcp_storage
+        depends_on: []
+        related_to: []
+    mcp_adapter:
+        dir_name: MCP 工具适配器（HTTP 与 MCP Native 协议适配层）
+        title: MCP 工具适配器（HTTP 与 MCP Native 协议适配层）
+        scope:
+            - mcp-adapter/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    mcp_admin:
+        dir_name: MCP 管理控制台（mcp-admin）
+        title: MCP 管理控制台（mcp-admin）
+        scope:
+            - mcp-admin/
+        source_files: []
+        children:
+            - mcp_admin/api_key_management
+            - mcp_admin/authorization_policy
+            - mcp_admin/collection_tool_crud
+            - mcp_admin/openapi_import
+            - mcp_admin/shared_and_ui
+        depends_on: []
+        related_to: []
+    mcp_admin/api_key_management:
+        dir_name: API Key 管理模块
+        title: API Key 管理模块
+        scope:
+            - mcp-admin/src/main/java/com/mcpgateway/management/controller/ApiKeyController.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/controller/ConsoleApiKeyController.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/dto/ApiKeyCreateRequestDto.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/dto/ApiKeyDto.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/service/ApiKeyManagementService.java
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    mcp_admin/authorization_policy:
+        dir_name: 授权策略管理控制台与API
+        title: 授权策略管理控制台与API
+        scope:
+            - mcp-admin/src/main/java/com/mcpgateway/management/controller/AuthorizationController.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/controller/ConsoleAuthorizationController.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/controller/PolicyController.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/controller/ConsolePolicyController.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/dto/AuthorizationCreateRequestDto.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/dto/AuthorizationDto.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/dto/PolicyCreateRequestDto.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/dto/PolicyDto.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/service/AuthorizationService.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/service/PolicyManagementService.java
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    mcp_admin/collection_tool_crud:
+        dir_name: 工具与集合管理控制台（CRUD 控制器与服务）
+        title: 工具与集合管理控制台（CRUD 控制器与服务）
+        scope:
+            - mcp-admin/src/main/java/com/mcpgateway/management/controller/CollectionController.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/controller/ConsoleCollectionController.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/controller/ToolController.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/controller/ConsoleToolController.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/dto/CollectionCreateRequestDto.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/dto/CollectionDto.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/dto/ToolCreateRequestDto.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/dto/ToolDto.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/service/CollectionManagementService.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/service/ToolManagementService.java
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    mcp_admin/openapi_import:
+        dir_name: OpenAPI 规范导入工具
+        title: OpenAPI 规范导入工具
+        scope:
+            - mcp-admin/src/main/java/com/mcpgateway/management/controller/OpenApiImportController.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/converter/OpenApiToToolConverter.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/dto/OpenApiImportRequestDto.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/service/OpenApiImportService.java
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    mcp_admin/shared_and_ui:
+        dir_name: 管理控制台共享组件与视图层
+        title: 管理控制台共享组件与视图层
+        scope:
+            - mcp-admin/src/main/java/com/mcpgateway/management/controller/CsrfTokenModelAdvice.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/controller/DashboardController.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/controller/LoginController.java
+            - mcp-admin/src/main/java/com/mcpgateway/management/dto/ParamMappingDto.java
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    mcp_common:
+        dir_name: MCP 网关公共基础模块
+        title: MCP 网关公共基础模块
+        scope:
+            - mcp-common/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    mcp_gateway_app:
+        dir_name: MCP Gateway Spring Boot 应用入口与配置
+        title: MCP Gateway Spring Boot 应用入口与配置
+        scope:
+            - mcp-gateway-app/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    mcp_registry:
+        dir_name: MCP 工具注册与执行调度模块
+        title: MCP 工具注册与执行调度模块
+        scope:
+            - mcp-registry/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    mcp_runtime:
+        dir_name: MCP 运行时：HTTP_SSE 传输与 Redis 共享会话管理
+        title: MCP 运行时：HTTP/SSE 传输与 Redis 共享会话管理
+        scope:
+            - mcp-runtime/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    mcp_security:
+        dir_name: MCP 网关安全认证与策略评估模块
+        title: MCP 网关安全认证与策略评估模块
+        scope:
+            - mcp-security/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    mcp_storage:
+        dir_name: MCP 工具持久化存储模块
+        title: MCP 工具持久化存储模块
+        scope:
+            - mcp-storage/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
