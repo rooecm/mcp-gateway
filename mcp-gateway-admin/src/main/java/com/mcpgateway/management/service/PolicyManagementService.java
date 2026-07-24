@@ -31,7 +31,7 @@ public class PolicyManagementService {
         policy.setType(request.type());
         policy.setConfig(request.config());
         policy.setPriority(request.priority() != null ? request.priority() : 100);
-        policy.setEnabled(request.enabled() != null ? request.enabled() : true);
+        policy.setEnabled(!Boolean.FALSE.equals(request.enabled()));
         policy.setCreatedAt(LocalDateTime.now());
         return securityPolicyRepository.save(policy).map(this::toDto);
     }

@@ -3,7 +3,6 @@ package com.mcpgateway.security.manager;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.mcpgateway.common.exception.ApiKeyInvalidException;
 import com.mcpgateway.common.util.HashUtils;
-import com.mcpgateway.entity.ApiKey;
 import com.mcpgateway.entity.ClientToolCollection;
 import com.mcpgateway.repository.ApiKeyRepository;
 import com.mcpgateway.repository.ClientToolCollectionRepository;

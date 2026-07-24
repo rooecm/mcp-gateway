@@ -1,7 +1,6 @@
 package com.mcpgateway.sync;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.mcpgateway.entity.Tool;
 import com.mcpgateway.tool.McpToolRegistrationService;
 import com.mcpgateway.repository.ToolRepository;
 import org.slf4j.Logger;

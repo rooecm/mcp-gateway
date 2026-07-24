@@ -88,6 +88,7 @@ public class McpServerBootstrap {
      * @return the MCP async server
      */
     @Bean
+    @SuppressWarnings("PMD.ExcessiveParameterList")
     public McpAsyncServer mcpAsyncServer(
             McpStreamableServerTransportProvider transportProvider,
             ObjectProvider<List<McpServerFeatures.AsyncToolSpecification>> toolSpecsProvider,

@@ -1,0 +1,98 @@
+﻿[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] mcp-gateway                                                        [pom]
+[INFO] mcp-gateway-common                                                 [jar]
+[INFO] mcp-gateway-dal                                                    [jar]
+[INFO] mcp-gateway-server                                                 [jar]
+[INFO] mcp-gateway-admin                                                  [jar]
+[INFO] mcp-gateway-bootstrap                                              [jar]
+[INFO] 
+[INFO] ---------------------< com.mcpgateway:mcp-gateway >---------------------
+[INFO] Building mcp-gateway 0.1.0-SNAPSHOT                                [1/6]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] >>> pmd:3.25.0:check (default-cli) > :pmd @ mcp-gateway >>>
+[INFO] 
+[INFO] --- pmd:3.25.0:pmd (pmd) @ mcp-gateway ---
+[INFO] Skipping org.apache.maven.plugins:maven-pmd-plugin:3.25.0:pmd report goal
+[INFO] 
+[INFO] <<< pmd:3.25.0:check (default-cli) < :pmd @ mcp-gateway <<<
+[INFO] 
+[INFO] 
+[INFO] --- pmd:3.25.0:check (default-cli) @ mcp-gateway ---
+[INFO] 
+[INFO] -----------------< com.mcpgateway:mcp-gateway-common >------------------
+[INFO] Building mcp-gateway-common 0.1.0-SNAPSHOT                         [2/6]
+[INFO]   from mcp-gateway-common\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> pmd:3.25.0:check (default-cli) > :pmd @ mcp-gateway-common >>>
+[INFO] 
+[INFO] --- pmd:3.25.0:pmd (pmd) @ mcp-gateway-common ---
+[INFO] PMD version: 7.3.0
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/org/springframework/boot/spring-boot-starter-parent/3.5.15/spring-boot-starter-parent-3.5.15-site.xml
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/org/springframework/boot/spring-boot-dependencies/3.5.15/spring-boot-dependencies-3.5.15-site.xml
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/org/apache/maven/skins/maven-fluido-skin/2.0.0-M9/maven-fluido-skin-2.0.0-M9.jar
+Progress (1): 1.9/355 kB
+Progress (1): 18/355 kB 
+Progress (1): 35/355 kB
+Progress (1): 51/355 kB
+Progress (1): 67/355 kB
+Progress (1): 84/355 kB
+Progress (1): 100/355 kB
+Progress (1): 117/355 kB
+Progress (1): 133/355 kB
+Progress (1): 149/355 kB
+Progress (1): 166/355 kB
+Progress (1): 182/355 kB
+Progress (1): 199/355 kB
+Progress (1): 215/355 kB
+Progress (1): 231/355 kB
+Progress (1): 248/355 kB
+Progress (1): 264/355 kB
+Progress (1): 280/355 kB
+Progress (1): 297/355 kB
+Progress (1): 313/355 kB
+Progress (1): 330/355 kB
+Progress (1): 346/355 kB
+Progress (1): 355 kB    
+                    
+Downloaded from aliyunmaven: https://maven.aliyun.com/repository/public/org/apache/maven/skins/maven-fluido-skin/2.0.0-M9/maven-fluido-skin-2.0.0-M9.jar (355 kB at 1.5 MB/s)
+[INFO] Rendering content with org.apache.maven.skins:maven-fluido-skin:jar:2.0.0-M9 skin
+[INFO] 
+[INFO] <<< pmd:3.25.0:check (default-cli) < :pmd @ mcp-gateway-common <<<
+[INFO] 
+[INFO] 
+[INFO] --- pmd:3.25.0:check (default-cli) @ mcp-gateway-common ---
+[WARNING] PMD Failure: com.mcpgateway.common.util.CryptoUtils:37 Rule:AvoidThrowingRawExceptionTypes Priority:1 Avoid throwing raw exception types..
+[WARNING] PMD Failure: com.mcpgateway.common.util.CryptoUtils:60 Rule:AvoidThrowingRawExceptionTypes Priority:1 Avoid throwing raw exception types..
+[WARNING] PMD Failure: com.mcpgateway.common.util.CryptoUtils:84 Rule:AvoidThrowingRawExceptionTypes Priority:1 Avoid throwing raw exception types..
+[WARNING] PMD Failure: com.mcpgateway.common.util.HashUtils:40 Rule:AvoidThrowingRawExceptionTypes Priority:1 Avoid throwing raw exception types..
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for mcp-gateway 0.1.0-SNAPSHOT:
+[INFO] 
+[INFO] mcp-gateway ........................................ SUCCESS [  1.113 s]
+[INFO] mcp-gateway-common ................................. FAILURE [  3.767 s]
+[INFO] mcp-gateway-dal .................................... SKIPPED
+[INFO] mcp-gateway-server ................................. SKIPPED
+[INFO] mcp-gateway-admin .................................. SKIPPED
+[INFO] mcp-gateway-bootstrap .............................. SKIPPED
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  5.413 s
+[INFO] Finished at: 2026-07-24T23:27:39+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-pmd-plugin:3.25.0:check (default-cli) on project mcp-gateway-common: PMD 7.3.0 has found 4 violations. For more details see: E:\mcp-gateway\mcp-gateway-common\target\pmd.xml -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :mcp-gateway-common

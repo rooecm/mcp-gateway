@@ -3,7 +3,7 @@ schema_version: 1
 locale: zh-CN
 branch: main
 nodes_managed: true
-exported_at: "2026-07-24T13:57:27Z"
+exported_at: "2026-07-24T15:29:05Z"
 modules:
     "":
         dir_name: MCP Gateway 多模块聚合工程
@@ -32,7 +32,9 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to: []
+        related_to:
+            - path: mcp_gateway_app
+            - path: mcp_registry
     mcp_admin:
         dir_name: MCP 管理控制台（mcp-admin）
         title: MCP 管理控制台（mcp-admin）
@@ -46,7 +48,8 @@ modules:
             - mcp_admin/openapi_import
             - mcp_admin/shared_and_ui
         depends_on: []
-        related_to: []
+        related_to:
+            - path: mcp_gateway_app
     mcp_admin/api_key_management:
         dir_name: API Key 管理模块
         title: API Key 管理模块
@@ -95,7 +98,9 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to: []
+        related_to:
+            - path: mcp_admin/openapi_import
+            - path: mcp_registry
     mcp_admin/openapi_import:
         dir_name: OpenAPI 规范导入工具
         title: OpenAPI 规范导入工具
@@ -107,7 +112,8 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to: []
+        related_to:
+            - path: mcp_admin/collection_tool_crud
     mcp_admin/shared_and_ui:
         dir_name: 管理控制台共享组件与视图层
         title: 管理控制台共享组件与视图层
@@ -137,7 +143,10 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to: []
+        related_to:
+            - path: mcp_adapter
+            - path: mcp_admin
+            - path: mcp_runtime
     mcp_registry:
         dir_name: MCP 工具注册与执行调度模块
         title: MCP 工具注册与执行调度模块
@@ -146,7 +155,12 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to: []
+        related_to:
+            - path: mcp_adapter
+            - path: mcp_admin/collection_tool_crud
+            - path: mcp_runtime
+            - path: mcp_security
+            - path: mcp_storage
     mcp_runtime:
         dir_name: MCP 运行时：HTTP_SSE 传输与 Redis 共享会话管理
         title: MCP 运行时：HTTP/SSE 传输与 Redis 共享会话管理
@@ -155,7 +169,10 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to: []
+        related_to:
+            - path: mcp_gateway_app
+            - path: mcp_registry
+            - path: mcp_security
     mcp_security:
         dir_name: MCP 网关安全认证与策略评估模块
         title: MCP 网关安全认证与策略评估模块
@@ -164,7 +181,9 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to: []
+        related_to:
+            - path: mcp_registry
+            - path: mcp_runtime
     mcp_storage:
         dir_name: MCP 工具持久化存储模块
         title: MCP 工具持久化存储模块
@@ -173,4 +192,5 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to: []
+        related_to:
+            - path: mcp_registry

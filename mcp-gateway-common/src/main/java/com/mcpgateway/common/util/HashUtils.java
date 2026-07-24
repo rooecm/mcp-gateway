@@ -37,7 +37,7 @@ public class HashUtils {
             byte[] hash = mac.doFinal(rawKey.getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(hash);
         } catch (NoSuchAlgorithmException | InvalidKeyException e) {
-            throw new RuntimeException("Failed to hash API key", e);
+            throw new IllegalStateException("Failed to hash API key", e);
         }
     }
 }

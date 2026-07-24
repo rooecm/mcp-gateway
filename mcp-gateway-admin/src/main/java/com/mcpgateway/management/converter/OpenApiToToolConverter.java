@@ -68,19 +68,19 @@ public class OpenApiToToolConverter {
             }
 
             if (pathItem.getGet() != null) {
-                tools.add(createToolFromOperation(pathItem.getGet(), path, "GET", collectionId, ns, openAPI));
+                tools.add(createToolFromOperation(pathItem.getGet(), path, "GET", collectionId, ns));
             }
             if (pathItem.getPost() != null) {
-                tools.add(createToolFromOperation(pathItem.getPost(), path, "POST", collectionId, ns, openAPI));
+                tools.add(createToolFromOperation(pathItem.getPost(), path, "POST", collectionId, ns));
             }
             if (pathItem.getPut() != null) {
-                tools.add(createToolFromOperation(pathItem.getPut(), path, "PUT", collectionId, ns, openAPI));
+                tools.add(createToolFromOperation(pathItem.getPut(), path, "PUT", collectionId, ns));
             }
             if (pathItem.getDelete() != null) {
-                tools.add(createToolFromOperation(pathItem.getDelete(), path, "DELETE", collectionId, ns, openAPI));
+                tools.add(createToolFromOperation(pathItem.getDelete(), path, "DELETE", collectionId, ns));
             }
             if (pathItem.getPatch() != null) {
-                tools.add(createToolFromOperation(pathItem.getPatch(), path, "PATCH", collectionId, ns, openAPI));
+                tools.add(createToolFromOperation(pathItem.getPatch(), path, "PATCH", collectionId, ns));
             }
         }
 
@@ -91,8 +91,7 @@ public class OpenApiToToolConverter {
                                                          String path,
                                                          String httpMethod,
                                                          Long collectionId,
-                                                         String namespace,
-                                                         OpenAPI openAPI) {
+                                                         String namespace) {
         String operationId = operation.getOperationId();
         String toolName;
         if (operationId != null && !operationId.isEmpty()) {

@@ -155,6 +155,7 @@ public class McpToolRegistrationService implements ToolRegistrationPort {
      * @return a {@link Mono} that completes when local registration and
      *         Redis notification are done
      */
+    @Override
     public Mono<Void> registerTool(Tool tool) {
         return registerToolLocally(tool)
                 .then(clusterPublisher.publishRegister(tool.getId()));
@@ -168,6 +169,7 @@ public class McpToolRegistrationService implements ToolRegistrationPort {
      * @return a {@link Mono} that completes when local removal and
      *         Redis notification are done
      */
+    @Override
     public Mono<Void> unregisterTool(String toolName) {
         return unregisterToolLocally(toolName)
                 .then(clusterPublisher.publishUnregister(toolName));
@@ -182,6 +184,7 @@ public class McpToolRegistrationService implements ToolRegistrationPort {
      * @return a {@link Mono} that completes when local re-registration and
      *         Redis notification are done
      */
+    @Override
     public Mono<Void> reregisterTool(Tool tool, String oldToolName) {
         return reregisterToolLocally(tool, oldToolName)
                 .then(clusterPublisher.publishReregister(tool.getId(), oldToolName));

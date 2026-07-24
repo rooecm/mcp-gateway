@@ -2,12 +2,10 @@ package com.mcpgateway.tool;
 
 import com.mcpgateway.entity.Tool;
 import com.mcpgateway.entity.ToolInvocationLog;
-import com.mcpgateway.tool.ToolExecutionResult;
 import com.mcpgateway.tool.handler.ToolHandler;
 import com.mcpgateway.repository.ToolInvocationLogRepository;
 import com.mcpgateway.security.context.ApiKeySecurityContext;
 import com.mcpgateway.security.policy.PolicyEvaluationContext;
-import com.mcpgateway.security.policy.PolicyResult;
 import com.mcpgateway.security.policy.ReactiveSecurityPolicyEvaluator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

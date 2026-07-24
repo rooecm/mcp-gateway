@@ -5,4 +5,5 @@ scope:
     - mcp-admin/
 source_files: []
 depends_on: []
-related_to: []
+related_to:
+    - path: mcp_gateway_app

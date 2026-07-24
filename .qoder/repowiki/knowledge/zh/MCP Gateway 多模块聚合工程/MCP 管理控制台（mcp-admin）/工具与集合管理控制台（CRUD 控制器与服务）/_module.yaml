@@ -14,4 +14,6 @@ scope:
     - mcp-admin/src/main/java/com/mcpgateway/management/service/ToolManagementService.java
 source_files: []
 depends_on: []
-related_to: []
+related_to:
+    - path: mcp_admin/openapi_import
+    - path: mcp_registry

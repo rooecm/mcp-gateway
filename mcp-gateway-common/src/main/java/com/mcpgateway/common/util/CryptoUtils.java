@@ -34,7 +34,7 @@ public class CryptoUtils {
             byte[] keyBytes = digest.digest(encryptionKey.getBytes(StandardCharsets.UTF_8));
             this.secretKey = new SecretKeySpec(keyBytes, "AES");
         } catch (NoSuchAlgorithmException e) {
-            throw new RuntimeException("Failed to derive AES key from encryption-key", e);
+            throw new IllegalStateException("Failed to derive AES key from encryption-key", e);
         }
     }
 
@@ -57,7 +57,7 @@ public class CryptoUtils {
             String cipherBase64 = Base64.getEncoder().encodeToString(ciphertext);
             return ivBase64 + ":" + cipherBase64;
         } catch (Exception e) {
-            throw new RuntimeException("Failed to encrypt data", e);
+            throw new IllegalStateException("Failed to encrypt data", e);
         }
     }
 
@@ -81,7 +81,7 @@ public class CryptoUtils {
             byte[] plaintext = cipher.doFinal(ciphertext);
             return new String(plaintext, StandardCharsets.UTF_8);
         } catch (Exception e) {
-            throw new RuntimeException("Failed to decrypt data", e);
+            throw new IllegalStateException("Failed to decrypt data", e);
         }
     }
 }

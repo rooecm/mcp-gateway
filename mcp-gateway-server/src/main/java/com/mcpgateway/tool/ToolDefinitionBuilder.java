@@ -83,7 +83,7 @@ public class ToolDefinitionBuilder {
                     constraints.fields().forEachRemaining(entry ->
                             property.set(entry.getKey(), entry.getValue()));
                 } catch (JsonProcessingException e) {
-                    throw new RuntimeException(
+                    throw new IllegalArgumentException(
                             "Failed to parse paramConstraints JSON for mapping id="
                                     + mapping.getId() + ", mcpParamName=" + mapping.getMcpParamName(), e);
                 }

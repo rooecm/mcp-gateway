@@ -8,4 +8,5 @@ scope:
     - mcp-admin/src/main/java/com/mcpgateway/management/service/OpenApiImportService.java
 source_files: []
 depends_on: []
-related_to: []
+related_to:
+    - path: mcp_admin/collection_tool_crud

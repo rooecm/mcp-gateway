@@ -1,6 +1,5 @@
 package com.mcpgateway.security.policy;
 
-import com.mcpgateway.entity.SecurityPolicyEntity;
 import com.mcpgateway.repository.SecurityPolicyRepository;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;

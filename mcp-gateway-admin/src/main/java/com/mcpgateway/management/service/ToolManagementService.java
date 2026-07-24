@@ -90,7 +90,7 @@ public class ToolManagementService {
                     tool.setTimeoutMs(request.timeoutMs() != null ? request.timeoutMs() : 10000);
                     tool.setRetryCount(request.retryCount() != null ? request.retryCount() : 2);
                     tool.setCircuitBreakerEnabled(
-                            request.circuitBreakerEnabled() != null ? request.circuitBreakerEnabled() : false);
+                            Boolean.TRUE.equals(request.circuitBreakerEnabled()));
                     tool.setCreatedAt(LocalDateTime.now());
                     return toolRepository.save(tool);
                 })
@@ -116,7 +116,7 @@ public class ToolManagementService {
                     existingTool.setTimeoutMs(request.timeoutMs() != null ? request.timeoutMs() : 10000);
                     existingTool.setRetryCount(request.retryCount() != null ? request.retryCount() : 2);
                     existingTool.setCircuitBreakerEnabled(
-                            request.circuitBreakerEnabled() != null ? request.circuitBreakerEnabled() : false);
+                            Boolean.TRUE.equals(request.circuitBreakerEnabled()));
                     existingTool.setUpdatedAt(LocalDateTime.now());
 
                     Mono<Void> deleteHttp = toolHttpRepository.deleteByToolId(id);
@@ -213,7 +213,7 @@ public class ToolManagementService {
                     mapping.setParamDescription(pm.paramDescription());
                     mapping.setParamConstraints(pm.paramConstraints());
                     mapping.setParamLocation(pm.paramLocation());
-                    mapping.setRequired(pm.required() != null ? pm.required() : false);
+                    mapping.setRequired(Boolean.TRUE.equals(pm.required()));
                     mapping.setDefaultValue(pm.defaultValue());
                     return mapping;
                 })

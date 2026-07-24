@@ -298,7 +298,7 @@ public class HttpToolHandler implements ToolHandler {
 
         // Recursively check the cause chain
         Throwable cause = throwable.getCause();
-        if (cause != null && cause != throwable) {
+        if (cause != null && !cause.equals(throwable)) {
             return isNetworkError(cause);
         }
 
