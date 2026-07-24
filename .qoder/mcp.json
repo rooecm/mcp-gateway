@@ -1,3 +1,11 @@
 {
-	"mcpServers": {}
+  "mcpServers": {
+    "my-mcp-server": {
+      "url": "http://localhost:8080/mcp",
+      "type": "streamable-http",
+      "headers": {
+        "X-API-Key": "mg_dev_test_key_001"
+      }
+    }
+  }
 }
