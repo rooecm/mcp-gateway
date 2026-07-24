@@ -27,7 +27,7 @@
         <module>mcp-adapter</module>
         <module>mcp-runtime</module>
         <module>mcp-admin</module>
-        <module>mcp-gateway</module>
+        <module>mcp-gateway-app</module>
     </modules>
 
     <properties>
