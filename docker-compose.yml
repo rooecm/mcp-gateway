@@ -1,5 +1,19 @@
 version: '3.8'
 services:
+  mysql:
+    image: mysql:8.0
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: mcp_gateway
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+    volumes:
+      - mysql-data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password
+    restart: unless-stopped
+
   redis:
     image: redis:7-alpine
     ports:
@@ -10,4 +24,5 @@ services:
     restart: unless-stopped
 
 volumes:
+  mysql-data:
   redis-data:

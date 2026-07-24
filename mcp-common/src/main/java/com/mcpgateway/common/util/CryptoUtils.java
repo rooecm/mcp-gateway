@@ -28,7 +28,7 @@ public class CryptoUtils {
     private final SecretKey secretKey;
     private final SecureRandom secureRandom = new SecureRandom();
 
-    public CryptoUtils(@Value("${mcp.gateway.encryption-key}") String encryptionKey) {
+    public CryptoUtils(@Value("${mcp.gateway.encryption-key:default-encryption-key-change-me-32ch}") String encryptionKey) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] keyBytes = digest.digest(encryptionKey.getBytes(StandardCharsets.UTF_8));

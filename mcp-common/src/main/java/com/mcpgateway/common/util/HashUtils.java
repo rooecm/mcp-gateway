@@ -20,7 +20,7 @@ public class HashUtils {
 
     private final byte[] hmacSecret;
 
-    public HashUtils(@Value("${mcp.gateway.hmac-secret}") String hmacSecret) {
+    public HashUtils(@Value("${mcp.gateway.hmac-secret:default-hmac-secret-change-me}") String hmacSecret) {
         this.hmacSecret = hmacSecret.getBytes(StandardCharsets.UTF_8);
     }
 
