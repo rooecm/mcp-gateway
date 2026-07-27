@@ -4,12 +4,16 @@ import com.mcpgateway.common.port.ToolRegistrationPort;
 import com.mcpgateway.common.port.ToolServerPort;
 import com.mcpgateway.common.protocol.ToolDefinition;
 import com.mcpgateway.entity.Tool;
+import com.mcpgateway.repository.ToolCollectionMappingRepository;
 import com.mcpgateway.repository.ToolRepository;
 import com.mcpgateway.sync.ClusterToolSyncPublisher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
+
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Dynamically registers and unregisters tools on the MCP Server at runtime.
@@ -38,27 +42,31 @@ public class McpToolRegistrationService implements ToolRegistrationPort {
     private final ToolCallHandlerFactory handlerFactory;
     private final ToolDefinitionBuilder toolDefinitionBuilder;
     private final ToolRepository toolRepository;
+    private final ToolCollectionMappingRepository mappingRepository;
     private final ClusterToolSyncPublisher clusterPublisher;
 
     /**
      * Constructs the registration service.
      *
-     * @param toolServerPort       the MCP server port (SDK-backed adapter)
-     * @param handlerFactory       creates domain-level call handlers
+     * @param toolServerPort        the MCP server port (SDK-backed adapter)
+     * @param handlerFactory        creates domain-level call handlers
      * @param toolDefinitionBuilder builds JSON Schemas from parameter mappings
-     * @param toolRepository       the reactive tool repository
-     * @param clusterPublisher     the Redis Pub/Sub publisher for cluster sync
+     * @param toolRepository        the reactive tool repository
+     * @param mappingRepository     the tool-collection mapping repository (many-to-many)
+     * @param clusterPublisher      the Redis Pub/Sub publisher for cluster sync
      */
     public McpToolRegistrationService(
             ToolServerPort toolServerPort,
             ToolCallHandlerFactory handlerFactory,
             ToolDefinitionBuilder toolDefinitionBuilder,
             ToolRepository toolRepository,
+            ToolCollectionMappingRepository mappingRepository,
             ClusterToolSyncPublisher clusterPublisher) {
         this.toolServerPort = toolServerPort;
         this.handlerFactory = handlerFactory;
         this.toolDefinitionBuilder = toolDefinitionBuilder;
         this.toolRepository = toolRepository;
+        this.mappingRepository = mappingRepository;
         this.clusterPublisher = clusterPublisher;
     }
 
@@ -66,8 +74,9 @@ public class McpToolRegistrationService implements ToolRegistrationPort {
      * Registers a single tool on the MCP Server and notifies connected clients
      * that the tool list has changed.
      * <p>
-     * The method is fully reactive: the JSON schema is built asynchronously,
-     * a domain {@link ToolDefinition} is constructed, and the tool is added via
+     * The method is fully reactive: the tool's collection IDs are loaded
+     * asynchronously (many-to-many mapping), the JSON schema is built, a domain
+     * {@link ToolDefinition} is constructed, and the tool is added via
      * {@link ToolServerPort} without blocking.
      * Any error during registration is caught and logged so that callers can
      * safely chain this operation after a database save.
@@ -77,27 +86,31 @@ public class McpToolRegistrationService implements ToolRegistrationPort {
      *         errors are swallowed and logged
      */
     public Mono<Void> registerToolLocally(Tool tool) {
-        return toolDefinitionBuilder.buildJsonSchema(tool.getId())
-                .defaultIfEmpty(FALLBACK_SCHEMA)
-                .onErrorResume(e -> {
-                    log.warn("Failed to build JSON schema for tool '{}': {}",
-                            tool.getName(), e.getMessage());
-                    return Mono.just(FALLBACK_SCHEMA);
-                })
-                .flatMap(schemaJson -> {
-                    ToolDefinition toolDef = new ToolDefinition(
-                            tool.getName(), tool.getDescription(), schemaJson);
-                    return toolServerPort.addTool(toolDef, handlerFactory.create(tool))
-                            .then(toolServerPort.notifyToolsListChanged());
-                })
-                .doOnSuccess(v -> log.info(
-                        "Dynamically registered MCP tool '{}' (protocol={}, id={})",
-                        tool.getName(), tool.getProtocol(), tool.getId()))
-                .onErrorResume(e -> {
-                    log.error("Failed to dynamically register tool '{}': {}",
-                            tool.getName(), e.getMessage(), e);
-                    return Mono.empty();
-                });
+        return mappingRepository.findCollectionIdsByToolId(tool.getId())
+                .collect(Collectors.toSet())
+                .defaultIfEmpty(Set.of())
+                .doOnNext(tool::setCollectionIds)
+                .then(toolDefinitionBuilder.buildJsonSchema(tool.getId())
+                        .defaultIfEmpty(FALLBACK_SCHEMA)
+                        .onErrorResume(e -> {
+                            log.warn("Failed to build JSON schema for tool '{}': {}",
+                                    tool.getName(), e.getMessage());
+                            return Mono.just(FALLBACK_SCHEMA);
+                        })
+                        .flatMap(schemaJson -> {
+                            ToolDefinition toolDef = new ToolDefinition(
+                                    tool.getName(), tool.getDescription(), schemaJson);
+                            return toolServerPort.addTool(toolDef, handlerFactory.create(tool))
+                                    .then(toolServerPort.notifyToolsListChanged());
+                        })
+                        .doOnSuccess(v -> log.info(
+                                "Dynamically registered MCP tool '{}' (protocol={}, id={})",
+                                tool.getName(), tool.getProtocol(), tool.getId()))
+                        .onErrorResume(e -> {
+                            log.error("Failed to dynamically register tool '{}': {}",
+                                    tool.getName(), e.getMessage(), e);
+                            return Mono.empty();
+                        }));
     }
 
     /**

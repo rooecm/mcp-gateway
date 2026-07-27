@@ -5,7 +5,7 @@ import java.util.List;
 
 public record ToolDto(
     Long id,
-    Long collectionId,
+    List<Long> collectionIds,
     String name,
     String displayName,
     String description,

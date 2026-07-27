@@ -184,7 +184,7 @@ Controller-->>Client : "返回最终响应"
 - [BackendHttpClient.java](file://src/main/java/com/mcpgateway/gateway/client/BackendHttpClient.java)
 - [ResilienceConfig.java](file://src/main/java/com/mcpgateway/config/ResilienceConfig.java)
 
-#### 类关系图
+### 类关系图
 ```mermaid
 classDiagram
 class McpUpstreamClient {

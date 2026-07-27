@@ -9,7 +9,5 @@ public interface ToolRepository extends ReactiveCrudRepository<Tool, Long> {
 
     Flux<Tool> findByStatus(String status);
 
-    Flux<Tool> findByCollectionId(Long collectionId);
-
     Mono<Tool> findByName(String name);
 }

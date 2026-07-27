@@ -158,7 +158,7 @@ public class OpenApiToToolConverter {
         String displayName = operation.getSummary() != null ? operation.getSummary() : toolName;
 
         return new ToolCreateRequestDto(
-                collectionId,
+                collectionId == null ? List.of() : List.of(collectionId),
                 toolName,
                 displayName,
                 description,

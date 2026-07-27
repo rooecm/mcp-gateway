@@ -4,6 +4,8 @@ import com.mcpgateway.common.protocol.ToolCallHandler;
 import com.mcpgateway.common.protocol.ToolDefinition;
 import com.mcpgateway.common.protocol.ToolRegistration;
 import com.mcpgateway.entity.Tool;
+import com.mcpgateway.entity.ToolCollectionMapping;
+import com.mcpgateway.repository.ToolCollectionMappingRepository;
 import com.mcpgateway.repository.ToolRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,6 +14,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.DependsOn;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Integrates database-registered tools with the tool server by providing a
@@ -47,6 +52,7 @@ public class DatabaseToolSpecificationProvider {
      * @param toolRepository        the reactive tool repository
      * @param toolDefinitionBuilder builds JSON Schemas from parameter mappings
      * @param handlerFactory        creates domain-level call handlers
+     * @param mappingRepository     the tool-collection mapping repository (many-to-many)
      * @return a list of tool registrations (empty if no active tools)
      */
     @Bean
@@ -54,7 +60,8 @@ public class DatabaseToolSpecificationProvider {
     public List<ToolRegistration> mcpToolSpecifications(
             ToolRepository toolRepository,
             ToolDefinitionBuilder toolDefinitionBuilder,
-            ToolCallHandlerFactory handlerFactory) {
+            ToolCallHandlerFactory handlerFactory,
+            ToolCollectionMappingRepository mappingRepository) {
 
         // 1. Load all ACTIVE tools from the database (block — startup only)
         List<Tool> tools;
@@ -72,7 +79,27 @@ public class DatabaseToolSpecificationProvider {
 
         log.info("Loading {} active tool(s) from database", tools.size());
 
-        // 2. Build a registration for each tool
+        // 2. Batch-load all tool-collection mappings (single query) and group by toolId
+        Map<Long, Set<Long>> toolCollectionMapTemp;
+        try {
+            toolCollectionMapTemp = mappingRepository.findAll()
+                    .collectList().block().stream()
+                    .collect(Collectors.groupingBy(
+                            ToolCollectionMapping::getToolId,
+                            Collectors.mapping(
+                                    ToolCollectionMapping::getCollectionId,
+                                    Collectors.toSet())));
+        } catch (Exception e) {
+            log.warn("Failed to load tool-collection mappings: {}", e.getMessage(), e);
+            toolCollectionMapTemp = Map.of();
+        }
+        final Map<Long, Set<Long>> toolCollectionMap = toolCollectionMapTemp;
+
+        // 3. Populate the transient collectionIds field on each Tool entity
+        tools.forEach(tool -> tool.setCollectionIds(
+                toolCollectionMap.getOrDefault(tool.getId(), Set.of())));
+
+        // 4. Build a registration for each tool
         return tools.stream()
                 .map(tool -> buildRegistration(tool, toolDefinitionBuilder, handlerFactory))
                 .toList();

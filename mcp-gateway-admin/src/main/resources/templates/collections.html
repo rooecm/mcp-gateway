@@ -65,7 +65,7 @@
                                 <td th:text="${col.createdAt != null ? #temporals.format(col.createdAt, 'yyyy-MM-dd HH:mm') : ''}"></td>
                                 <td>
                                     <form th:action="@{/console/collections/{id}/delete(id=${col.id})}" method="post" class="d-inline"
-                                          onsubmit="return confirm('确定删除此集合吗？关联的工具将一并删除。');">
+                                          onsubmit="return confirm('确定删除此集合吗？工具将保留，但与此集合的关联将自动解除。');">
                                         <input type="hidden" name="_csrf" th:value="${_csrf?.token}"/>
                                         <button type="submit" class="btn btn-danger btn-sm">删除</button>
                                     </form>

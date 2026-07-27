@@ -4,19 +4,21 @@ import com.mcpgateway.common.exception.ConflictException;
 import com.mcpgateway.common.exception.ResourceNotFoundException;
 import com.mcpgateway.common.exception.ValidationException;
 import com.mcpgateway.common.util.CryptoUtils;
+import com.mcpgateway.common.port.ToolRegistrationPort;
 import com.mcpgateway.entity.Tool;
+import com.mcpgateway.entity.ToolCollectionMapping;
 import com.mcpgateway.entity.ToolHttp;
 import com.mcpgateway.entity.ToolMcpNative;
 import com.mcpgateway.entity.ToolParamMapping;
 import com.mcpgateway.management.dto.ParamMappingDto;
 import com.mcpgateway.management.dto.ToolCreateRequestDto;
 import com.mcpgateway.management.dto.ToolDto;
+import com.mcpgateway.repository.ToolCollectionMappingRepository;
 import com.mcpgateway.repository.ToolCollectionRepository;
 import com.mcpgateway.repository.ToolHttpRepository;
 import com.mcpgateway.repository.ToolMcpNativeRepository;
 import com.mcpgateway.repository.ToolOutputMappingRepository;
 import com.mcpgateway.repository.ToolParamMappingRepository;
-import com.mcpgateway.common.port.ToolRegistrationPort;
 import com.mcpgateway.repository.ToolRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,8 +27,12 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class ToolManagementService {
@@ -38,7 +44,7 @@ public class ToolManagementService {
     private final ToolMcpNativeRepository toolMcpNativeRepository;
     private final ToolParamMappingRepository toolParamMappingRepository;
     private final ToolOutputMappingRepository toolOutputMappingRepository;
-    private final ToolCollectionRepository toolCollectionRepository;
+    private final ToolCollectionMappingRepository toolCollectionMappingRepository;
     private final CryptoUtils cryptoUtils;
     private final ToolRegistrationPort toolRegistrationService;
 
@@ -47,7 +53,7 @@ public class ToolManagementService {
                                 ToolMcpNativeRepository toolMcpNativeRepository,
                                 ToolParamMappingRepository toolParamMappingRepository,
                                 ToolOutputMappingRepository toolOutputMappingRepository,
-                                ToolCollectionRepository toolCollectionRepository,
+                                ToolCollectionMappingRepository toolCollectionMappingRepository,
                                 CryptoUtils cryptoUtils,
                                 ToolRegistrationPort toolRegistrationService) {
         this.toolRepository = toolRepository;
@@ -55,13 +61,17 @@ public class ToolManagementService {
         this.toolMcpNativeRepository = toolMcpNativeRepository;
         this.toolParamMappingRepository = toolParamMappingRepository;
         this.toolOutputMappingRepository = toolOutputMappingRepository;
-        this.toolCollectionRepository = toolCollectionRepository;
+        this.toolCollectionMappingRepository = toolCollectionMappingRepository;
         this.cryptoUtils = cryptoUtils;
         this.toolRegistrationService = toolRegistrationService;
     }
 
     public Flux<ToolDto> listAll() {
-        return toolRepository.findAll().flatMapSequential(this::enrichTool);
+        return toolCollectionMappingRepository.findAll()
+                .collectMultimap(ToolCollectionMapping::getToolId, ToolCollectionMapping::getCollectionId)
+                .flatMapMany(mappingByToolId ->
+                        toolRepository.findAll().flatMapSequential(tool ->
+                                enrichTool(tool, toCollectionIdList(mappingByToolId.get(tool.getId())))));
     }
 
     public Mono<ToolDto> create(ToolCreateRequestDto request) {
@@ -70,10 +80,7 @@ public class ToolManagementService {
                     "Invalid protocol: " + request.protocol() + ". Must be HTTP or MCP_NATIVE"));
         }
 
-        return toolCollectionRepository.findById(request.collectionId())
-                .switchIfEmpty(Mono.error(new ResourceNotFoundException(
-                        "Collection not found: " + request.collectionId())))
-                .flatMap(collection -> toolRepository.findByName(request.name()))
+        return toolRepository.findByName(request.name())
                 .hasElement()
                 .flatMap(nameExists -> {
                     if (nameExists) {
@@ -81,7 +88,6 @@ public class ToolManagementService {
                                 "Tool name already exists: " + request.name()));
                     }
                     Tool tool = new Tool();
-                    tool.setCollectionId(request.collectionId());
                     tool.setName(request.name());
                     tool.setDisplayName(request.displayName());
                     tool.setDescription(request.description());
@@ -97,9 +103,11 @@ public class ToolManagementService {
                 .flatMap(savedTool -> {
                     Mono<?> extensionMono = createExtension(savedTool.getId(), request);
                     Mono<?> paramMappingsMono = createParamMappings(savedTool.getId(), request.paramMappings());
-                    return Mono.when(extensionMono, paramMappingsMono)
+                    Mono<Void> collectionMappingsMono =
+                            replaceToolCollectionMappings(savedTool.getId(), request.collectionIds());
+                    return Mono.when(extensionMono, paramMappingsMono, collectionMappingsMono)
                             .then(toolRegistrationService.registerTool(savedTool))
-                            .then(enrichTool(savedTool));
+                            .then(enrichTool(savedTool, request.collectionIds()));
                 });
     }
 
@@ -108,7 +116,6 @@ public class ToolManagementService {
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException("Tool not found: " + id)))
                 .flatMap(existingTool -> {
                     String oldToolName = existingTool.getName();
-                    existingTool.setCollectionId(request.collectionId());
                     existingTool.setName(request.name());
                     existingTool.setDisplayName(request.displayName());
                     existingTool.setDescription(request.description());
@@ -129,9 +136,11 @@ public class ToolManagementService {
                                 Mono<?> extensionMono = createExtension(savedTool.getId(), request);
                                 Mono<?> paramMappingsMono = createParamMappings(
                                         savedTool.getId(), request.paramMappings());
-                                return Mono.when(extensionMono, paramMappingsMono)
+                                Mono<Void> collectionMappingsMono =
+                                        replaceToolCollectionMappings(savedTool.getId(), request.collectionIds());
+                                return Mono.when(extensionMono, paramMappingsMono, collectionMappingsMono)
                                         .then(toolRegistrationService.reregisterTool(savedTool, oldToolName))
-                                        .then(enrichTool(savedTool));
+                                        .then(enrichTool(savedTool, request.collectionIds()));
                             });
                 });
     }
@@ -145,13 +154,17 @@ public class ToolManagementService {
                             toolHttpRepository.deleteByToolId(id),
                             toolMcpNativeRepository.deleteByToolId(id),
                             toolParamMappingRepository.deleteByToolId(id),
-                            toolOutputMappingRepository.deleteByToolId(id)
+                            toolOutputMappingRepository.deleteByToolId(id),
+                            toolCollectionMappingRepository.deleteByToolId(id)
                     ).then(toolRepository.deleteById(id))
                      .then(toolRegistrationService.unregisterTool(toolName));
                 });
     }
 
-    private Mono<ToolDto> enrichTool(Tool tool) {
+    private Mono<ToolDto> enrichTool(Tool tool, List<Long> collectionIds) {
+        List<Long> safeCollectionIds = collectionIds == null ? Collections.emptyList() : collectionIds;
+        tool.setCollectionIds(new HashSet<>(safeCollectionIds));
+
         Mono<List<ParamMappingDto>> paramMappingsMono = toolParamMappingRepository.findByToolId(tool.getId())
                 .map(this::toParamMappingDto)
                 .collectList()
@@ -160,16 +173,24 @@ public class ToolManagementService {
         if ("HTTP".equals(tool.getProtocol())) {
             return paramMappingsMono.flatMap(params ->
                     toolHttpRepository.findByToolId(tool.getId())
-                            .map(http -> toToolDto(tool, http, null, params))
-                            .defaultIfEmpty(toToolDto(tool, null, null, params)));
+                            .map(http -> toToolDto(tool, http, null, params, safeCollectionIds))
+                            .defaultIfEmpty(toToolDto(tool, null, null, params, safeCollectionIds)));
         } else if ("MCP_NATIVE".equals(tool.getProtocol())) {
             return paramMappingsMono.flatMap(params ->
                     toolMcpNativeRepository.findByToolId(tool.getId())
-                            .map(mcp -> toToolDto(tool, null, mcp, params))
-                            .defaultIfEmpty(toToolDto(tool, null, null, params)));
+                            .map(mcp -> toToolDto(tool, null, mcp, params, safeCollectionIds))
+                            .defaultIfEmpty(toToolDto(tool, null, null, params, safeCollectionIds)));
         } else {
-            return paramMappingsMono.map(params -> toToolDto(tool, null, null, params));
+            return paramMappingsMono.map(params -> toToolDto(tool, null, null, params, safeCollectionIds));
         }
+    }
+
+    /**
+     * 将 {@code collectMultimap} 产生的 {@link Collection} 转为 {@link List}，
+     * {@code null} 时返回空列表，便于填充 DTO 字段。
+     */
+    private List<Long> toCollectionIdList(Collection<Long> collectionIds) {
+        return collectionIds == null ? Collections.emptyList() : new ArrayList<>(collectionIds);
     }
 
     private Mono<?> createExtension(Long toolId, ToolCreateRequestDto request) {
@@ -221,11 +242,34 @@ public class ToolManagementService {
                 .then();
     }
 
+    /**
+     * 全量替换指定工具的集合关联：先清除既有映射，再按新的集合 ID 列表重建。
+     *
+     * <p>与 {@link #createExtension}、{@link #createParamMappings} 的扩展表
+     * 管理模式保持一致，确保 tool-collection 多对多关系在创建/更新时正确维护。
+     *
+     * @param toolId        目标工具 ID
+     * @param collectionIds 新的集合 ID 列表，{@code null} 视为空列表
+     * @return 完成信号
+     */
+    private Mono<Void> replaceToolCollectionMappings(Long toolId, List<Long> collectionIds) {
+        return toolCollectionMappingRepository.deleteByToolId(toolId)
+                .thenMany(Flux.fromIterable(collectionIds == null ? List.of() : collectionIds)
+                        .flatMap(cid -> {
+                            ToolCollectionMapping mapping = new ToolCollectionMapping();
+                            mapping.setToolId(toolId);
+                            mapping.setCollectionId(cid);
+                            mapping.setCreatedAt(LocalDateTime.now());
+                            return toolCollectionMappingRepository.save(mapping);
+                        }))
+                .then();
+    }
+
     private ToolDto toToolDto(Tool tool, ToolHttp http, ToolMcpNative mcpNative,
-                              List<ParamMappingDto> paramMappings) {
+                              List<ParamMappingDto> paramMappings, List<Long> collectionIds) {
         return new ToolDto(
                 tool.getId(),
-                tool.getCollectionId(),
+                collectionIds,
                 tool.getName(),
                 tool.getDisplayName(),
                 tool.getDescription(),

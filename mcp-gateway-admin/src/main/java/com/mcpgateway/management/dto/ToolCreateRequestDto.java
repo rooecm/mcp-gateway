@@ -3,7 +3,7 @@ package com.mcpgateway.management.dto;
 import java.util.List;
 
 public record ToolCreateRequestDto(
-    Long collectionId,
+    List<Long> collectionIds,
     String name,
     String displayName,
     String description,

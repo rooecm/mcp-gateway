@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 /**
  * Console controller for tool management.
  * <p>
@@ -55,7 +58,7 @@ public class ConsoleToolController {
      * parameters (timeout, retry, circuit breaker) fall back to service-layer
      * defaults when not provided.
      *
-     * @param collectionId          the parent collection ID
+     * @param collectionIds         the parent collection IDs (multi-select)
      * @param name                  the unique tool name
      * @param displayName           the display name
      * @param description           the tool description
@@ -74,7 +77,10 @@ public class ConsoleToolController {
     @PostMapping("")
     public Mono<String> createTool(ServerWebExchange exchange) {
         return exchange.getFormData().flatMap(formData -> {
-            Long collectionId = Long.parseLong(formData.getFirst("collectionId"));
+            List<Long> collectionIds = formData.getOrDefault("collectionIds", List.of()).stream()
+                    .filter(cid -> cid != null && !cid.isEmpty())
+                    .map(Long::parseLong)
+                    .collect(Collectors.toList());
             String name = formData.getFirst("name");
             String displayName = formData.getFirst("displayName");
             String description = formData.getFirst("description");
@@ -95,7 +101,7 @@ public class ConsoleToolController {
             String upstreamToolName = formData.getFirst("upstreamToolName");
 
             ToolCreateRequestDto request = new ToolCreateRequestDto(
-                    collectionId, name, displayName, description, protocol,
+                    collectionIds, name, displayName, description, protocol,
                     timeoutMs, retryCount, circuitBreakerEnabled,
                     endpoint, httpMethod, backendAuthType, backendAuthConfig,
                     transport, upstreamToolName,

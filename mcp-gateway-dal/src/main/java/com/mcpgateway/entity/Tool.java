@@ -17,7 +17,14 @@ public class Tool {
     @Id
     private Long id;
 
-    private Long collectionId;
+    /**
+     * 运行时缓存字段，记录该工具所属的全部集合 ID。
+     *
+     * <p>该字段不持久化到数据库，多对多关系由中间表
+     * {@code mcp_tool_collection_mappings} 维护，由业务层在装配 Tool 时填充。
+     */
+    @org.springframework.data.annotation.Transient
+    private java.util.Set<Long> collectionIds;
 
     private String name;
 

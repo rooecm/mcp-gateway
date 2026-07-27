@@ -13,8 +13,10 @@ import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -64,11 +66,19 @@ public class ToolExecutionHandler {
                                               ApiKeySecurityContext securityContext) {
         long startTime = System.currentTimeMillis();
 
-        // --- 1. Authorization check: collection access ---
-        if (!securityContext.getAuthorizedCollectionIds().contains(tool.getCollectionId())) {
+        // --- 1. Authorization check: collection access (many-to-many) ---
+        Set<Long> toolCollectionIds = tool.getCollectionIds();
+        if (toolCollectionIds == null || toolCollectionIds.isEmpty()) {
             long duration = System.currentTimeMillis() - startTime;
-            String error = "Unauthorized: collection " + tool.getCollectionId()
-                    + " not authorized for client " + securityContext.getClientId();
+            String error = "Unauthorized: tool '" + tool.getName()
+                    + "' is not assigned to any collection";
+            logInvocation(tool, securityContext, "DENIED", error, duration);
+            return Mono.just(ToolExecutionResult.failed(error, duration));
+        }
+        if (Collections.disjoint(securityContext.getAuthorizedCollectionIds(), toolCollectionIds)) {
+            long duration = System.currentTimeMillis() - startTime;
+            String error = "Unauthorized: no authorized collection for client "
+                    + securityContext.getClientId() + " on tool '" + tool.getName() + "'";
             logInvocation(tool, securityContext, "DENIED", error, duration);
             return Mono.just(ToolExecutionResult.failed(error, duration));
         }
