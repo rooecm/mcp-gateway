@@ -479,7 +479,15 @@ declare namespace App {
           resetSuccessMsg: string;
         };
       };
-      route: Record<I18nRouteKey, string>;
+      route: Record<I18nRouteKey, string> & {
+        /** route keys of pages to be generated, keep valid before and after `pnpm gen-route` */
+        'tool-manage': string;
+        'collection-manage': string;
+        'api-key-manage': string;
+        'policy-manage': string;
+        'authorization-manage': string;
+        'openapi-import': string;
+      };
       page: {
         login: {
           common: {
@@ -554,6 +562,162 @@ declare namespace App {
             desc5: string;
           };
           creativity: string;
+        };
+        dashboard: {
+          toolCount: string;
+          collectionCount: string;
+          apiKeyCount: string;
+          clientCount: string;
+          quickAction: string;
+        };
+        toolManage: {
+          title: string;
+          name: string;
+          displayName: string;
+          description: string;
+          protocol: string;
+          status: string;
+          collections: string;
+          timeoutMs: string;
+          retryCount: string;
+          circuitBreakerEnabled: string;
+          endpoint: string;
+          httpMethod: string;
+          backendAuthType: string;
+          backendAuthConfig: string;
+          transport: string;
+          upstreamToolName: string;
+          paramMappings: string;
+          createdAt: string;
+          updatedAt: string;
+          protocolType: {
+            http: string;
+            mcpNative: string;
+          };
+          statusType: {
+            active: string;
+            inactive: string;
+          };
+          form: {
+            name: string;
+            displayName: string;
+            description: string;
+            protocol: string;
+            status: string;
+            collections: string;
+            timeoutMs: string;
+            retryCount: string;
+            endpoint: string;
+            httpMethod: string;
+            backendAuthType: string;
+            backendAuthConfig: string;
+            transport: string;
+            upstreamToolName: string;
+          };
+        };
+        collectionManage: {
+          title: string;
+          name: string;
+          namespace: string;
+          description: string;
+          status: string;
+          createdAt: string;
+          updatedAt: string;
+          statusType: {
+            active: string;
+            inactive: string;
+          };
+          form: {
+            name: string;
+            namespace: string;
+            description: string;
+            status: string;
+          };
+        };
+        apiKeyManage: {
+          title: string;
+          name: string;
+          client: string;
+          keyPrefix: string;
+          status: string;
+          expiresAt: string;
+          createdAt: string;
+          rawKey: string;
+          rawKeyTip: string;
+          copyRawKey: string;
+          copySuccess: string;
+          revoke: string;
+          revokeConfirm: string;
+          revokeSuccess: string;
+          createClient: string;
+          clientName: string;
+          clientDescription: string;
+          statusType: {
+            active: string;
+            revoked: string;
+          };
+          form: {
+            name: string;
+            client: string;
+            expiresAt: string;
+            clientName: string;
+          };
+        };
+        policyManage: {
+          title: string;
+          name: string;
+          apiKey: string;
+          globalPolicy: string;
+          type: string;
+          config: string;
+          priority: string;
+          enabled: string;
+          createdAt: string;
+          configInvalid: string;
+          typeOption: {
+            rateLimit: string;
+            ipWhitelist: string;
+            toolAccess: string;
+            timeWindow: string;
+          };
+          form: {
+            apiKey: string;
+            name: string;
+            type: string;
+            config: string;
+            priority: string;
+          };
+        };
+        authorizationManage: {
+          title: string;
+          client: string;
+          collection: string;
+          grantedAt: string;
+          grantedBy: string;
+          form: {
+            client: string;
+            collection: string;
+            grantedBy: string;
+          };
+        };
+        openapiImport: {
+          title: string;
+          importType: string;
+          byContent: string;
+          byUrl: string;
+          specContent: string;
+          specUrl: string;
+          collection: string;
+          namespace: string;
+          import: string;
+          importSuccess: string;
+          importResult: string;
+          form: {
+            specContent: string;
+            specUrl: string;
+            collection: string;
+            namespace: string;
+          };
         };
       };
       form: {

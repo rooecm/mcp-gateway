@@ -20,5 +20,11 @@ export const views: Record<LastLevelRouteKey, RouteComponent | (() => Promise<Ro
   500: () => import("@/views/_builtin/500/index.vue"),
   "iframe-page": () => import("@/views/_builtin/iframe-page/[url].vue"),
   login: () => import("@/views/_builtin/login/index.vue"),
+  "api-key-manage": () => import("@/views/api-key-manage/index.vue"),
+  "authorization-manage": () => import("@/views/authorization-manage/index.vue"),
+  "collection-manage": () => import("@/views/collection-manage/index.vue"),
   home: () => import("@/views/home/index.vue"),
+  "openapi-import": () => import("@/views/openapi-import/index.vue"),
+  "policy-manage": () => import("@/views/policy-manage/index.vue"),
+  "tool-manage": () => import("@/views/tool-manage/index.vue"),
 };

@@ -8,6 +8,8 @@ import org.springframework.data.repository.query.Param;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.Collection;
+
 /**
  * 工具-集合多对多映射仓库接口。
  *
@@ -25,6 +27,12 @@ public interface ToolCollectionMappingRepository extends ReactiveCrudRepository<
      * 查询指定集合下的全部工具映射记录。
      */
     Flux<ToolCollectionMapping> findByCollectionId(Long collectionId);
+
+    /**
+     * 批量查询多个工具的集合映射记录，用于分页场景下一次性加载
+     * 当页工具的全部集合关联，避免 N+1 查询。
+     */
+    Flux<ToolCollectionMapping> findByToolIdIn(Collection<Long> toolIds);
 
     /**
      * 仅返回工具所属的集合 ID 列表，避免加载完整实体。

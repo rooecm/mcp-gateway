@@ -1,6 +1,7 @@
 package com.mcpgateway.management.service;
 
 import com.github.benmanes.caffeine.cache.Cache;
+import com.mcpgateway.common.api.PageResult;
 import com.mcpgateway.common.exception.ResourceNotFoundException;
 import com.mcpgateway.common.util.HashUtils;
 import com.mcpgateway.common.util.KeyGenerator;
@@ -16,6 +17,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class ApiKeyManagementService {
@@ -40,6 +42,28 @@ public class ApiKeyManagementService {
 
     public Flux<ApiKeyDto> listAll() {
         return apiKeyRepository.findAll().map(this::toDto);
+    }
+
+    /**
+     * 分页查询 API Key 列表，status 为可选搜索条件。
+     *
+     * @param current 页码（从 1 开始）
+     * @param size    页大小
+     * @param status  状态精确匹配，可选
+     * @return 分页结果
+     */
+    public Mono<PageResult<ApiKeyDto>> listPage(long current, long size, String status) {
+        long safeCurrent = PageQuerySupport.sanitizeCurrent(current);
+        long safeSize = PageQuerySupport.sanitizeSize(size);
+        String statusFilter = PageQuerySupport.normalize(status);
+
+        Mono<List<ApiKeyDto>> recordsMono = apiKeyRepository
+                .findPage(statusFilter, safeSize, PageQuerySupport.offset(safeCurrent, safeSize))
+                .map(this::toDto)
+                .collectList();
+        Mono<Long> totalMono = apiKeyRepository.countByFilters(statusFilter);
+        return Mono.zip(recordsMono, totalMono)
+                .map(tuple -> new PageResult<>(tuple.getT1(), safeCurrent, safeSize, tuple.getT2()));
     }
 
     public Mono<ApiKeyDto> create(ApiKeyCreateRequestDto request) {

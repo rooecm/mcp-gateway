@@ -108,6 +108,7 @@ public class ConsoleToolController {
 
             ToolCreateRequestDto request = new ToolCreateRequestDto(
                     collectionIds, name, displayName, description, protocol,
+                    null,  // status not handled via form, defaults to ACTIVE in service
                     timeoutMs, retryCount, circuitBreakerEnabled,
                     endpoint, httpMethod, backendAuthType, backendAuthConfig,
                     transport, upstreamToolName,

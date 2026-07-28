@@ -43,6 +43,8 @@ mcp:
     admin:
       username: admin
       password: admin123
+      # /auth/** 与 /manage/** Bearer 认证共用的 JWT 签名密钥（base64，至少 64 字节），生产环境通过环境变量注入
+      jwt-secret: ${GATEWAY_JWT_SECRET:bWNwLWdhdGV3YXktZGV2LWp3dC1zZWNyZXQtY2hhbmdlLW1lLWluLXByb2R1Y3Rpb24tMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1u}
     cluster:
       session-ttl: 3600s  # Session 在 Redis 中的 TTL
       transport:

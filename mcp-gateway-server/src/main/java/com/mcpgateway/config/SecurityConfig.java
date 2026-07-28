@@ -1,11 +1,16 @@
 package com.mcpgateway.config;
 
+import com.mcpgateway.security.jwt.BearerTokenServerAuthenticationConverter;
+import com.mcpgateway.security.jwt.JwtReactiveAuthenticationManager;
+import com.mcpgateway.security.jwt.JwtTokenService;
+import com.mcpgateway.security.jwt.TokenExpiredServerAuthenticationEntryPoint;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
+import org.springframework.security.config.web.server.SecurityWebFiltersOrder;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatchers;
 import org.springframework.security.core.userdetails.User;
@@ -16,6 +21,8 @@ import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.core.userdetails.MapReactiveUserDetailsService;
 import org.springframework.security.web.server.SecurityWebFilterChain;
+import org.springframework.security.web.server.authentication.AuthenticationWebFilter;
+import org.springframework.security.web.server.authentication.ServerAuthenticationEntryPointFailureHandler;
 import org.springframework.security.web.server.authentication.logout.RedirectServerLogoutSuccessHandler;
 import org.springframework.security.web.server.csrf.CookieServerCsrfTokenRepository;
 
@@ -24,10 +31,11 @@ import java.net.URI;
 /**
  * Spring Security configuration for the MCP Gateway with layered security.
  * <p>
- * Three {@link SecurityWebFilterChain} beans provide different security strategies:
+ * Four {@link SecurityWebFilterChain} beans provide different security strategies:
  * <ul>
+ *   <li>{@code /auth/**} — permitAll + CSRF disabled (REST login / token refresh)</li>
  *   <li>{@code /console/**}, {@code /login} &amp; {@code /logout} — form login + logout + CSRF enabled</li>
- *   <li>{@code /manage/**} — HTTP Basic auth + CSRF disabled</li>
+ *   <li>{@code /manage/**} — Bearer JWT auth (primary) + HTTP Basic (fallback) + CSRF disabled</li>
  *   <li>All other paths (including {@code /mcp/**}) — no auth + CSRF disabled</li>
  * </ul>
  * API-key authentication for {@code /mcp/**} is handled exclusively by
@@ -36,6 +44,25 @@ import java.net.URI;
 @Configuration
 @EnableWebFluxSecurity
 public class SecurityConfig {
+
+    /**
+     * /auth/** — permitAll + CSRF disabled.
+     * <p>
+     * REST authentication endpoints (login, getUserInfo, refreshToken) served
+     * by mcp-gateway-admin; credential/token checks happen inside the
+     * controller, so no Spring Security authentication is required here.
+     */
+    @Bean
+    @Order(0)
+    SecurityWebFilterChain authSecurityFilterChain(ServerHttpSecurity http) {
+        return http
+            .securityMatcher(ServerWebExchangeMatchers.pathMatchers("/auth/**"))
+            .csrf(csrf -> csrf.disable())
+            .authorizeExchange(exchanges -> exchanges
+                .anyExchange().permitAll()
+            )
+            .build();
+    }
 
     /**
      * /console/**, /login and /logout — form login + logout + CSRF enabled.
@@ -60,14 +87,24 @@ public class SecurityConfig {
     }
 
     /**
-     * /manage/** — Basic Auth + CSRF disabled.
+     * /manage/** — Bearer JWT auth (primary) + HTTP Basic (fallback) + CSRF disabled.
      * <p>
-     * Provides REST API management endpoints with HTTP Basic authentication,
-     * convenient for API testing tools (curl, Postman, etc.).
+     * REST API management endpoints. Requests carrying an
+     * {@code Authorization: Bearer <accessToken>} header are authenticated by
+     * the JWT {@link AuthenticationWebFilter}; requests without a Bearer
+     * header fall through to HTTP Basic (curl, Postman, etc.). Any
+     * authentication failure (invalid/expired token or missing credentials)
+     * yields HTTP 200 with {@code {"code":"9999","msg":"token expired"}} so
+     * the frontend can run its silent token-refresh flow.
      */
     @Bean
     @Order(2)
-    SecurityWebFilterChain manageSecurityFilterChain(ServerHttpSecurity http) {
+    SecurityWebFilterChain manageSecurityFilterChain(ServerHttpSecurity http, JwtTokenService jwtTokenService) {
+        TokenExpiredServerAuthenticationEntryPoint entryPoint = new TokenExpiredServerAuthenticationEntryPoint();
+        AuthenticationWebFilter jwtAuthFilter =
+            new AuthenticationWebFilter(new JwtReactiveAuthenticationManager(jwtTokenService));
+        jwtAuthFilter.setServerAuthenticationConverter(new BearerTokenServerAuthenticationConverter());
+        jwtAuthFilter.setAuthenticationFailureHandler(new ServerAuthenticationEntryPointFailureHandler(entryPoint));
         return http
             .securityMatcher(ServerWebExchangeMatchers.pathMatchers("/manage/**"))
             .csrf(csrf -> csrf.disable())
@@ -75,6 +112,8 @@ public class SecurityConfig {
                 .anyExchange().authenticated()
             )
             .httpBasic(Customizer.withDefaults())
+            .exceptionHandling(handling -> handling.authenticationEntryPoint(entryPoint))
+            .addFilterAt(jwtAuthFilter, SecurityWebFiltersOrder.AUTHENTICATION)
             .build();
     }
 

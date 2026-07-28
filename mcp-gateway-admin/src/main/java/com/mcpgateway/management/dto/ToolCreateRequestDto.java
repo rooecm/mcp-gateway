@@ -13,6 +13,7 @@ public record ToolCreateRequestDto(
     String displayName,
     String description,
     String protocol,  // "HTTP" 或 "MCP_NATIVE"
+    String status,  // "ACTIVE" 或 "INACTIVE"，可选，创建时为空默认 ACTIVE
     Integer timeoutMs,
     Integer retryCount,
     Boolean circuitBreakerEnabled,

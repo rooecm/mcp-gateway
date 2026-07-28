@@ -1,5 +1,6 @@
 package com.mcpgateway.management.service;
 
+import com.mcpgateway.common.api.PageResult;
 import com.mcpgateway.common.exception.ConflictException;
 import com.mcpgateway.common.exception.ResourceNotFoundException;
 import com.mcpgateway.common.exception.ValidationException;
@@ -74,10 +75,59 @@ public class ToolManagementService {
                                 enrichTool(tool, toCollectionIdList(mappingByToolId.get(tool.getId())))));
     }
 
+    /**
+     * 分页查询工具列表，搜索条件均为可选。当页工具的集合关联通过
+     * {@code findByToolIdIn} 批量加载后聚合，避免 N+1 查询。
+     *
+     * @param current  页码（从 1 开始）
+     * @param size     页大小
+     * @param name     工具名模糊匹配，可选
+     * @param protocol 协议精确匹配，可选
+     * @param status   状态精确匹配，可选
+     * @return 分页结果
+     */
+    public Mono<PageResult<ToolDto>> listPage(long current, long size,
+                                              String name, String protocol, String status) {
+        long safeCurrent = PageQuerySupport.sanitizeCurrent(current);
+        long safeSize = PageQuerySupport.sanitizeSize(size);
+        String nameFilter = PageQuerySupport.normalize(name);
+        String protocolFilter = PageQuerySupport.normalize(protocol);
+        String statusFilter = PageQuerySupport.normalize(status);
+
+        Mono<List<ToolDto>> recordsMono = toolRepository
+                .findPage(nameFilter, protocolFilter, statusFilter,
+                        safeSize, PageQuerySupport.offset(safeCurrent, safeSize))
+                .collectList()
+                .flatMap(this::enrichToolsWithCollections);
+        Mono<Long> totalMono = toolRepository.countByFilters(nameFilter, protocolFilter, statusFilter);
+        return Mono.zip(recordsMono, totalMono)
+                .map(tuple -> new PageResult<>(tuple.getT1(), safeCurrent, safeSize, tuple.getT2()));
+    }
+
+    /**
+     * 对当页工具批量加载集合映射并装配 DTO，保持页内顺序。
+     */
+    private Mono<List<ToolDto>> enrichToolsWithCollections(List<Tool> tools) {
+        if (tools.isEmpty()) {
+            return Mono.just(Collections.emptyList());
+        }
+        List<Long> toolIds = tools.stream().map(Tool::getId).toList();
+        return toolCollectionMappingRepository.findByToolIdIn(toolIds)
+                .collectMultimap(ToolCollectionMapping::getToolId, ToolCollectionMapping::getCollectionId)
+                .flatMap(mappingByToolId -> Flux.fromIterable(tools)
+                        .flatMapSequential(tool ->
+                                enrichTool(tool, toCollectionIdList(mappingByToolId.get(tool.getId()))))
+                        .collectList());
+    }
+
     public Mono<ToolDto> create(ToolCreateRequestDto request) {
         if (!"HTTP".equals(request.protocol()) && !"MCP_NATIVE".equals(request.protocol())) {
             return Mono.error(new ValidationException(
                     "Invalid protocol: " + request.protocol() + ". Must be HTTP or MCP_NATIVE"));
+        }
+        if (isInvalidStatus(request.status())) {
+            return Mono.error(new ValidationException(
+                    "Invalid status: " + request.status() + ". Must be ACTIVE or INACTIVE"));
         }
         if (request.collectionIds() == null || request.collectionIds().isEmpty()) {
             return Mono.error(new ValidationException("At least one collectionId is required"));
@@ -95,7 +145,7 @@ public class ToolManagementService {
                     tool.setDisplayName(request.displayName());
                     tool.setDescription(request.description());
                     tool.setProtocol(request.protocol());
-                    tool.setStatus("ACTIVE");
+                    tool.setStatus(hasStatus(request.status()) ? request.status() : "ACTIVE");
                     tool.setTimeoutMs(request.timeoutMs() != null ? request.timeoutMs() : 10000);
                     tool.setRetryCount(request.retryCount() != null ? request.retryCount() : 2);
                     tool.setCircuitBreakerEnabled(
@@ -115,6 +165,10 @@ public class ToolManagementService {
     }
 
     public Mono<ToolDto> update(Long id, ToolCreateRequestDto request) {
+        if (isInvalidStatus(request.status())) {
+            return Mono.error(new ValidationException(
+                    "Invalid status: " + request.status() + ". Must be ACTIVE or INACTIVE"));
+        }
         if (request.collectionIds() == null || request.collectionIds().isEmpty()) {
             return Mono.error(new ValidationException("At least one collectionId is required"));
         }
@@ -126,6 +180,9 @@ public class ToolManagementService {
                     existingTool.setDisplayName(request.displayName());
                     existingTool.setDescription(request.description());
                     existingTool.setProtocol(request.protocol());
+                    if (hasStatus(request.status())) {
+                        existingTool.setStatus(request.status());
+                    }
                     existingTool.setTimeoutMs(request.timeoutMs() != null ? request.timeoutMs() : 10000);
                     existingTool.setRetryCount(request.retryCount() != null ? request.retryCount() : 2);
                     existingTool.setCircuitBreakerEnabled(
@@ -165,6 +222,20 @@ public class ToolManagementService {
                     ).then(toolRepository.deleteById(id))
                      .then(toolRegistrationService.unregisterTool(toolName));
                 });
+    }
+
+    /**
+     * 判断请求是否显式提供了 status（非 null 且非空串）。
+     */
+    private boolean hasStatus(String status) {
+        return status != null && !status.isEmpty();
+    }
+
+    /**
+     * 校验 status 取值：为空视为未提供（合法），非空时仅允许 ACTIVE/INACTIVE。
+     */
+    private boolean isInvalidStatus(String status) {
+        return hasStatus(status) && !"ACTIVE".equals(status) && !"INACTIVE".equals(status);
     }
 
     private Mono<ToolDto> enrichTool(Tool tool, List<Long> collectionIds) {

@@ -225,7 +225,13 @@ const local: App.I18n.Schema = {
     404: '页面不存在',
     500: '服务器错误',
     'iframe-page': '外链页面',
-    home: '首页'
+    home: '首页',
+    'tool-manage': '工具管理',
+    'collection-manage': '集合管理',
+    'api-key-manage': 'API Key 管理',
+    'policy-manage': '策略管理',
+    'authorization-manage': '授权管理',
+    'openapi-import': 'OpenAPI 导入'
   },
   page: {
     login: {
@@ -302,6 +308,162 @@ const local: App.I18n.Schema = {
         desc5: 'Soybean 刚才把工作台页面随便写了一些，凑合能看了！'
       },
       creativity: '创意'
+    },
+    dashboard: {
+      toolCount: '工具数量',
+      collectionCount: '集合数量',
+      apiKeyCount: 'API Key 数量',
+      clientCount: '客户端数量',
+      quickAction: '快速操作'
+    },
+    toolManage: {
+      title: '工具管理',
+      name: '工具名称',
+      displayName: '显示名称',
+      description: '描述',
+      protocol: '协议',
+      status: '状态',
+      collections: '所属集合',
+      timeoutMs: '超时时间(ms)',
+      retryCount: '重试次数',
+      circuitBreakerEnabled: '熔断开关',
+      endpoint: '后端地址',
+      httpMethod: 'HTTP 方法',
+      backendAuthType: '后端认证类型',
+      backendAuthConfig: '后端认证配置',
+      transport: '传输方式',
+      upstreamToolName: '上游工具名',
+      paramMappings: '参数映射',
+      createdAt: '创建时间',
+      updatedAt: '更新时间',
+      protocolType: {
+        http: 'HTTP',
+        mcpNative: 'MCP 原生'
+      },
+      statusType: {
+        active: '启用',
+        inactive: '停用'
+      },
+      form: {
+        name: '请输入工具名称',
+        displayName: '请输入显示名称',
+        description: '请输入描述',
+        protocol: '请选择协议',
+        status: '请选择状态',
+        collections: '请选择所属集合',
+        timeoutMs: '请输入超时时间',
+        retryCount: '请输入重试次数',
+        endpoint: '请输入后端地址',
+        httpMethod: '请选择 HTTP 方法',
+        backendAuthType: '请输入后端认证类型',
+        backendAuthConfig: '请输入后端认证配置(JSON)',
+        transport: '请选择传输方式',
+        upstreamToolName: '请输入上游工具名'
+      }
+    },
+    collectionManage: {
+      title: '集合管理',
+      name: '集合名称',
+      namespace: '命名空间',
+      description: '描述',
+      status: '状态',
+      createdAt: '创建时间',
+      updatedAt: '更新时间',
+      statusType: {
+        active: '启用',
+        inactive: '停用'
+      },
+      form: {
+        name: '请输入集合名称',
+        namespace: '请输入命名空间',
+        description: '请输入描述',
+        status: '请选择状态'
+      }
+    },
+    apiKeyManage: {
+      title: 'API Key 管理',
+      name: '名称',
+      client: '客户端',
+      keyPrefix: 'Key 前缀',
+      status: '状态',
+      expiresAt: '过期时间',
+      createdAt: '创建时间',
+      rawKey: '密钥明文',
+      rawKeyTip: '密钥仅在创建时展示一次，请妥善保存',
+      copyRawKey: '复制密钥',
+      copySuccess: '复制成功',
+      revoke: '吊销',
+      revokeConfirm: '确认吊销该 API Key 吗？吊销后不可恢复',
+      revokeSuccess: '吊销成功',
+      createClient: '新建客户端',
+      clientName: '客户端名称',
+      clientDescription: '客户端描述',
+      statusType: {
+        active: '有效',
+        revoked: '已吊销'
+      },
+      form: {
+        name: '请输入名称',
+        client: '请选择客户端',
+        expiresAt: '请选择过期时间',
+        clientName: '请输入客户端名称'
+      }
+    },
+    policyManage: {
+      title: '策略管理',
+      name: '策略名称',
+      apiKey: '关联 API Key',
+      globalPolicy: '全局策略',
+      type: '策略类型',
+      config: '策略配置',
+      priority: '优先级',
+      enabled: '是否启用',
+      createdAt: '创建时间',
+      configInvalid: '策略配置必须是合法的 JSON',
+      typeOption: {
+        rateLimit: '限流',
+        ipWhitelist: 'IP 白名单',
+        toolAccess: '工具访问控制',
+        timeWindow: '时间窗口'
+      },
+      form: {
+        apiKey: '请选择关联 API Key，留空则为全局策略',
+        name: '请输入策略名称',
+        type: '请选择策略类型',
+        config: '请输入策略配置(JSON)',
+        priority: '请输入优先级'
+      }
+    },
+    authorizationManage: {
+      title: '授权管理',
+      client: '客户端',
+      collection: '集合',
+      grantedAt: '授权时间',
+      grantedBy: '授权人',
+      form: {
+        client: '请选择客户端',
+        collection: '请选择集合',
+        grantedBy: '请输入授权人'
+      }
+    },
+    openapiImport: {
+      title: 'OpenAPI 导入',
+      importType: '导入方式',
+      byContent: '粘贴内容',
+      byUrl: 'URL 导入',
+      specContent: 'OpenAPI 内容',
+      specUrl: 'OpenAPI URL',
+      collection: '目标集合',
+      namespace: '命名空间',
+      import: '导入',
+      importSuccess: '导入成功，共导入 {count} 个工具',
+      importResult: '导入结果',
+      form: {
+        specContent: '请粘贴 OpenAPI JSON/YAML 内容',
+        specUrl: '请输入 OpenAPI 规范 URL',
+        collection: '请选择目标集合',
+        namespace: '请输入命名空间'
+      }
     }
   },
   form: {

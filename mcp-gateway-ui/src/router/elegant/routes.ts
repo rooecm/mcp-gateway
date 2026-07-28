@@ -40,6 +40,39 @@ export const generatedRoutes: GeneratedRoute[] = [
     }
   },
   {
+    name: 'api-key-manage',
+    path: '/api-key-manage',
+    component: 'layout.base$view.api-key-manage',
+    meta: {
+      title: 'api-key-manage',
+      i18nKey: 'route.api-key-manage',
+      icon: 'mdi:key-variant',
+      order: 4
+    }
+  },
+  {
+    name: 'authorization-manage',
+    path: '/authorization-manage',
+    component: 'layout.base$view.authorization-manage',
+    meta: {
+      title: 'authorization-manage',
+      i18nKey: 'route.authorization-manage',
+      icon: 'mdi:account-key-outline',
+      order: 6
+    }
+  },
+  {
+    name: 'collection-manage',
+    path: '/collection-manage',
+    component: 'layout.base$view.collection-manage',
+    meta: {
+      title: 'collection-manage',
+      i18nKey: 'route.collection-manage',
+      icon: 'mdi:folder-multiple-outline',
+      order: 3
+    }
+  },
+  {
     name: 'home',
     path: '/home',
     component: 'layout.base$view.home',
@@ -73,6 +106,39 @@ export const generatedRoutes: GeneratedRoute[] = [
       i18nKey: 'route.login',
       constant: true,
       hideInMenu: true
+    }
+  },
+  {
+    name: 'openapi-import',
+    path: '/openapi-import',
+    component: 'layout.base$view.openapi-import',
+    meta: {
+      title: 'openapi-import',
+      i18nKey: 'route.openapi-import',
+      icon: 'mdi:file-import-outline',
+      order: 7
+    }
+  },
+  {
+    name: 'policy-manage',
+    path: '/policy-manage',
+    component: 'layout.base$view.policy-manage',
+    meta: {
+      title: 'policy-manage',
+      i18nKey: 'route.policy-manage',
+      icon: 'mdi:shield-lock-outline',
+      order: 5
+    }
+  },
+  {
+    name: 'tool-manage',
+    path: '/tool-manage',
+    component: 'layout.base$view.tool-manage',
+    meta: {
+      title: 'tool-manage',
+      i18nKey: 'route.tool-manage',
+      icon: 'mdi:tools',
+      order: 2
     }
   }
 ];

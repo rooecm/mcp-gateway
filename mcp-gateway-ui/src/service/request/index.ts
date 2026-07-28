@@ -101,9 +101,12 @@ export const request = createFlatRequest(
       let backendErrorCode = '';
 
       // get backend error message and code
-      if (error.code === BACKEND_ERROR_CODE) {
-        message = error.response?.data?.msg || message;
-        backendErrorCode = String(error.response?.data?.code || '');
+      // covers both business errors (HTTP 200 + non-success code) and envelope
+      // bodies returned with non-2xx status by the backend GlobalExceptionHandler
+      const backendData = error.response?.data;
+      if (error.code === BACKEND_ERROR_CODE || backendData?.msg) {
+        message = backendData?.msg || message;
+        backendErrorCode = String(backendData?.code || '');
       }
 
       // the error message is displayed in the modal

@@ -1,5 +1,6 @@
 package com.mcpgateway.management.service;
 
+import com.mcpgateway.common.api.PageResult;
 import com.mcpgateway.common.exception.ConflictException;
 import com.mcpgateway.common.exception.ResourceNotFoundException;
 import com.mcpgateway.common.port.ToolRegistrationPort;
@@ -38,6 +39,35 @@ public class CollectionManagementService {
 
     public Flux<CollectionDto> listAll() {
         return toolCollectionRepository.findAll().map(this::toDto);
+    }
+
+    /**
+     * 分页查询工具集合列表，搜索条件均为可选。
+     *
+     * @param current   页码（从 1 开始）
+     * @param size      页大小
+     * @param name      集合名模糊匹配，可选
+     * @param namespace 命名空间模糊匹配，可选
+     * @param status    状态精确匹配，可选
+     * @return 分页结果
+     */
+    public Mono<PageResult<CollectionDto>> listPage(long current, long size,
+                                                    String name, String namespace, String status) {
+        long safeCurrent = PageQuerySupport.sanitizeCurrent(current);
+        long safeSize = PageQuerySupport.sanitizeSize(size);
+        String nameFilter = PageQuerySupport.normalize(name);
+        String namespaceFilter = PageQuerySupport.normalize(namespace);
+        String statusFilter = PageQuerySupport.normalize(status);
+
+        Mono<List<CollectionDto>> recordsMono = toolCollectionRepository
+                .findPage(nameFilter, namespaceFilter, statusFilter,
+                        safeSize, PageQuerySupport.offset(safeCurrent, safeSize))
+                .map(this::toDto)
+                .collectList();
+        Mono<Long> totalMono = toolCollectionRepository
+                .countByFilters(nameFilter, namespaceFilter, statusFilter);
+        return Mono.zip(recordsMono, totalMono)
+                .map(tuple -> new PageResult<>(tuple.getT1(), safeCurrent, safeSize, tuple.getT2()));
     }
 
     public Mono<CollectionDto> create(CollectionCreateRequestDto request) {

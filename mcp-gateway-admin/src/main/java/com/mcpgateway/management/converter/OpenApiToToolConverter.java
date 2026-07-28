@@ -163,6 +163,7 @@ public class OpenApiToToolConverter {
                 displayName,
                 description,
                 "HTTP",
+                null,
                 10000,
                 2,
                 false,

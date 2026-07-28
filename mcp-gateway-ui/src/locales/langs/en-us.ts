@@ -229,7 +229,13 @@ const local: App.I18n.Schema = {
     404: 'Page Not Found',
     500: 'Server Error',
     'iframe-page': 'Iframe',
-    home: 'Home'
+    home: 'Home',
+    'tool-manage': 'Tool Manage',
+    'collection-manage': 'Collection Manage',
+    'api-key-manage': 'API Key Manage',
+    'policy-manage': 'Policy Manage',
+    'authorization-manage': 'Authorization Manage',
+    'openapi-import': 'OpenAPI Import'
   },
   page: {
     login: {
@@ -306,6 +312,162 @@ const local: App.I18n.Schema = {
         desc5: 'Soybean just wrote some of the workbench pages casually, and it was enough to see!'
       },
       creativity: 'Creativity'
+    },
+    dashboard: {
+      toolCount: 'Tool Count',
+      collectionCount: 'Collection Count',
+      apiKeyCount: 'API Key Count',
+      clientCount: 'Client Count',
+      quickAction: 'Quick Actions'
+    },
+    toolManage: {
+      title: 'Tool Manage',
+      name: 'Tool Name',
+      displayName: 'Display Name',
+      description: 'Description',
+      protocol: 'Protocol',
+      status: 'Status',
+      collections: 'Collections',
+      timeoutMs: 'Timeout(ms)',
+      retryCount: 'Retry Count',
+      circuitBreakerEnabled: 'Circuit Breaker',
+      endpoint: 'Endpoint',
+      httpMethod: 'HTTP Method',
+      backendAuthType: 'Backend Auth Type',
+      backendAuthConfig: 'Backend Auth Config',
+      transport: 'Transport',
+      upstreamToolName: 'Upstream Tool Name',
+      paramMappings: 'Param Mappings',
+      createdAt: 'Created At',
+      updatedAt: 'Updated At',
+      protocolType: {
+        http: 'HTTP',
+        mcpNative: 'MCP Native'
+      },
+      statusType: {
+        active: 'Active',
+        inactive: 'Inactive'
+      },
+      form: {
+        name: 'Please enter tool name',
+        displayName: 'Please enter display name',
+        description: 'Please enter description',
+        protocol: 'Please select protocol',
+        status: 'Please select status',
+        collections: 'Please select collections',
+        timeoutMs: 'Please enter timeout',
+        retryCount: 'Please enter retry count',
+        endpoint: 'Please enter endpoint',
+        httpMethod: 'Please select HTTP method',
+        backendAuthType: 'Please enter backend auth type',
+        backendAuthConfig: 'Please enter backend auth config (JSON)',
+        transport: 'Please select transport',
+        upstreamToolName: 'Please enter upstream tool name'
+      }
+    },
+    collectionManage: {
+      title: 'Collection Manage',
+      name: 'Collection Name',
+      namespace: 'Namespace',
+      description: 'Description',
+      status: 'Status',
+      createdAt: 'Created At',
+      updatedAt: 'Updated At',
+      statusType: {
+        active: 'Active',
+        inactive: 'Inactive'
+      },
+      form: {
+        name: 'Please enter collection name',
+        namespace: 'Please enter namespace',
+        description: 'Please enter description',
+        status: 'Please select status'
+      }
+    },
+    apiKeyManage: {
+      title: 'API Key Manage',
+      name: 'Name',
+      client: 'Client',
+      keyPrefix: 'Key Prefix',
+      status: 'Status',
+      expiresAt: 'Expires At',
+      createdAt: 'Created At',
+      rawKey: 'Raw Key',
+      rawKeyTip: 'The raw key is shown only once on creation, please save it properly',
+      copyRawKey: 'Copy Raw Key',
+      copySuccess: 'Copied successfully',
+      revoke: 'Revoke',
+      revokeConfirm: 'Are you sure to revoke this API key? It cannot be recovered after revocation',
+      revokeSuccess: 'Revoked Successfully',
+      createClient: 'Create Client',
+      clientName: 'Client Name',
+      clientDescription: 'Client Description',
+      statusType: {
+        active: 'Active',
+        revoked: 'Revoked'
+      },
+      form: {
+        name: 'Please enter name',
+        client: 'Please select client',
+        expiresAt: 'Please select expiration time',
+        clientName: 'Please enter client name'
+      }
+    },
+    policyManage: {
+      title: 'Policy Manage',
+      name: 'Policy Name',
+      apiKey: 'Related API Key',
+      globalPolicy: 'Global Policy',
+      type: 'Policy Type',
+      config: 'Policy Config',
+      priority: 'Priority',
+      enabled: 'Enabled',
+      createdAt: 'Created At',
+      configInvalid: 'Policy config must be valid JSON',
+      typeOption: {
+        rateLimit: 'Rate Limit',
+        ipWhitelist: 'IP Whitelist',
+        toolAccess: 'Tool Access',
+        timeWindow: 'Time Window'
+      },
+      form: {
+        apiKey: 'Please select related API Key, leave empty for global policy',
+        name: 'Please enter policy name',
+        type: 'Please select policy type',
+        config: 'Please enter policy config (JSON)',
+        priority: 'Please enter priority'
+      }
+    },
+    authorizationManage: {
+      title: 'Authorization Manage',
+      client: 'Client',
+      collection: 'Collection',
+      grantedAt: 'Granted At',
+      grantedBy: 'Granted By',
+      form: {
+        client: 'Please select client',
+        collection: 'Please select collection',
+        grantedBy: 'Please enter granter'
+      }
+    },
+    openapiImport: {
+      title: 'OpenAPI Import',
+      importType: 'Import Type',
+      byContent: 'By Content',
+      byUrl: 'By URL',
+      specContent: 'OpenAPI Content',
+      specUrl: 'OpenAPI URL',
+      collection: 'Target Collection',
+      namespace: 'Namespace',
+      import: 'Import',
+      importSuccess: 'Imported successfully, {count} tools imported',
+      importResult: 'Import Result',
+      form: {
+        specContent: 'Please paste OpenAPI JSON/YAML content',
+        specUrl: 'Please enter OpenAPI spec URL',
+        collection: 'Please select target collection',
+        namespace: 'Please enter namespace'
+      }
     }
   },
   form: {

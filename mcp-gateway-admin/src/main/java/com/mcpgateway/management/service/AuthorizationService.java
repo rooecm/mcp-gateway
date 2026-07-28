@@ -1,6 +1,7 @@
 package com.mcpgateway.management.service;
 
 import com.github.benmanes.caffeine.cache.Cache;
+import com.mcpgateway.common.api.PageResult;
 import com.mcpgateway.common.exception.ResourceNotFoundException;
 import com.mcpgateway.entity.ClientToolCollection;
 import com.mcpgateway.management.dto.AuthorizationCreateRequestDto;
@@ -14,6 +15,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class AuthorizationService {
@@ -32,6 +34,29 @@ public class AuthorizationService {
 
     public Flux<AuthorizationDto> listAll() {
         return ctcRepository.findAll().map(this::toDto);
+    }
+
+    /**
+     * 分页查询授权关系列表，搜索条件均为可选。
+     *
+     * @param current      页码（从 1 开始）
+     * @param size         页大小
+     * @param clientId     客户端 ID 精确匹配，可选
+     * @param collectionId 集合 ID 精确匹配，可选
+     * @return 分页结果
+     */
+    public Mono<PageResult<AuthorizationDto>> listPage(long current, long size,
+                                                       Long clientId, Long collectionId) {
+        long safeCurrent = PageQuerySupport.sanitizeCurrent(current);
+        long safeSize = PageQuerySupport.sanitizeSize(size);
+
+        Mono<List<AuthorizationDto>> recordsMono = ctcRepository
+                .findPage(clientId, collectionId, safeSize, PageQuerySupport.offset(safeCurrent, safeSize))
+                .map(this::toDto)
+                .collectList();
+        Mono<Long> totalMono = ctcRepository.countByFilters(clientId, collectionId);
+        return Mono.zip(recordsMono, totalMono)
+                .map(tuple -> new PageResult<>(tuple.getT1(), safeCurrent, safeSize, tuple.getT2()));
     }
 
     public Mono<AuthorizationDto> create(AuthorizationCreateRequestDto request) {

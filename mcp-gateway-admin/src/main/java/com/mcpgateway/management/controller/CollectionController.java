@@ -1,10 +1,11 @@
 package com.mcpgateway.management.controller;
 
+import com.mcpgateway.common.api.ApiResponse;
+import com.mcpgateway.common.api.PageResult;
 import com.mcpgateway.management.dto.CollectionCreateRequestDto;
 import com.mcpgateway.management.dto.CollectionDto;
+import com.mcpgateway.management.dto.IdNameDto;
 import com.mcpgateway.management.service.CollectionManagementService;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Mono;
 
@@ -28,28 +30,43 @@ public class CollectionController {
     }
 
     @GetMapping
-    public Mono<ResponseEntity<List<CollectionDto>>> listAll() {
+    public Mono<ApiResponse<PageResult<CollectionDto>>> page(
+            @RequestParam(defaultValue = "1") long current,
+            @RequestParam(defaultValue = "10") long size,
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String namespace,
+            @RequestParam(required = false) String status) {
+        return collectionManagementService.listPage(current, size, name, namespace, status)
+                .map(ApiResponse::ok);
+    }
+
+    /**
+     * 全量集合 {id, name} 列表（不分页），供前端下拉选择使用。
+     */
+    @GetMapping("/all")
+    public Mono<ApiResponse<List<IdNameDto>>> listAllOptions() {
         return collectionManagementService.listAll()
+                .map(collection -> new IdNameDto(collection.id(), collection.name()))
                 .collectList()
-                .map(ResponseEntity::ok);
+                .map(ApiResponse::ok);
     }
 
     @PostMapping
-    public Mono<ResponseEntity<CollectionDto>> create(@RequestBody CollectionCreateRequestDto request) {
+    public Mono<ApiResponse<CollectionDto>> create(@RequestBody CollectionCreateRequestDto request) {
         return collectionManagementService.create(request)
-                .map(dto -> ResponseEntity.status(HttpStatus.CREATED).body(dto));
+                .map(ApiResponse::ok);
     }
 
     @PutMapping("/{id}")
-    public Mono<ResponseEntity<CollectionDto>> update(@PathVariable Long id,
-                                                       @RequestBody CollectionCreateRequestDto request) {
+    public Mono<ApiResponse<CollectionDto>> update(@PathVariable Long id,
+                                                   @RequestBody CollectionCreateRequestDto request) {
         return collectionManagementService.update(id, request)
-                .map(ResponseEntity::ok);
+                .map(ApiResponse::ok);
     }
 
     @DeleteMapping("/{id}")
-    public Mono<ResponseEntity<Void>> delete(@PathVariable Long id) {
+    public Mono<ApiResponse<Void>> delete(@PathVariable Long id) {
         return collectionManagementService.delete(id)
-                .thenReturn(ResponseEntity.noContent().build());
+                .thenReturn(ApiResponse.ok());
     }
 }

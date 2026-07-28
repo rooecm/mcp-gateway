@@ -1,11 +1,11 @@
 package com.mcpgateway.management.controller;
 
+import com.mcpgateway.common.api.ApiResponse;
 import com.mcpgateway.management.dto.OpenApiImportRequestDto;
 import com.mcpgateway.management.dto.ToolDto;
 import com.mcpgateway.management.service.OpenApiImportService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,14 +27,12 @@ public class OpenApiImportController {
     }
 
     @PostMapping("/import")
-    public Mono<ResponseEntity<List<ToolDto>>> importOpenApi(@RequestBody OpenApiImportRequestDto request) {
+    public Mono<ApiResponse<List<ToolDto>>> importOpenApi(@RequestBody OpenApiImportRequestDto request) {
         return openApiImportService.importOpenApi(request)
-                .map(ResponseEntity::ok)
+                .map(ApiResponse::ok)
                 .onErrorResume(e -> {
                     log.error("OpenAPI import failed: {}", e.getMessage(), e);
-                    return Mono.just(ResponseEntity
-                            .badRequest()
-                            .body(List.of()));
+                    return Mono.just(ApiResponse.error(ApiResponse.CODE_VALIDATION, e.getMessage()));
                 });
     }
 }
