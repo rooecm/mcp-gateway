@@ -73,7 +73,8 @@ public class OpenApiImportService {
                         collectionIdMono = collectionManagementService.create(
                                 new CollectionCreateRequestDto(namespace,
                                         "Imported from OpenAPI",
-                                        namespace)
+                                        namespace,
+                                        null)
                         ).map(CollectionDto::id);
                     }
 

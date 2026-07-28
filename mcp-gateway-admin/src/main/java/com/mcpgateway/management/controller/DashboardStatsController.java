@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Mono;
 
 /**
- * 仪表盘统计 REST 接口（与 Console 页面的 DashboardController 相互独立）。
+ * 仪表盘统计 REST 接口。
  */
 @RestController
 @RequestMapping("/manage/dashboard")

@@ -139,6 +139,8 @@ async function handleBatchDelete() {
   const results = await Promise.all(checkedRowKeys.value.map(key => fetchDeleteTool(Number(key))));
   if (results.every(result => !result.error)) {
     await onBatchDeleted();
+  } else {
+    await getData();
   }
 }
 

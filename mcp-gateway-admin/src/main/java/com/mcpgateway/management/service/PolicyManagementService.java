@@ -73,8 +73,10 @@ public class PolicyManagementService {
                     policy.setName(request.name());
                     policy.setType(request.type());
                     policy.setConfig(request.config());
-                    policy.setPriority(request.priority());
-                    policy.setEnabled(request.enabled());
+                    // priority/enabled 在 DB 为 NOT NULL，UPDATE 语句会写入所有列，
+                    // 请求未携带时保留既有值，避免写入 NULL 触发约束报错
+                    policy.setPriority(request.priority() != null ? request.priority() : policy.getPriority());
+                    policy.setEnabled(request.enabled() != null ? request.enabled() : policy.getEnabled());
                     return securityPolicyRepository.save(policy).map(this::toDto);
                 });
     }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import type { FormInst } from 'naive-ui';
+import type { FormInst, SelectOption } from 'naive-ui';
 import { fetchCreateCollection, fetchUpdateCollection } from '@/service/api';
 import { $t } from '@/locales';
 
@@ -32,21 +32,28 @@ function createDefaultModel(): Api.CollectionManage.CollectionEditParams {
   return {
     name: null,
     namespace: null,
-    description: null
+    description: null,
+    status: 'ACTIVE'
   };
 }
 
-type RuleKey = 'name' | 'namespace';
+const statusOptions = computed<SelectOption[]>(() => [
+  { label: $t('page.collectionManage.statusType.active'), value: 'ACTIVE' },
+  { label: $t('page.collectionManage.statusType.inactive'), value: 'INACTIVE' }
+]);
+
+type RuleKey = 'name' | 'namespace' | 'status';
 
 const rules = computed<Record<RuleKey, App.Global.FormRule>>(() => ({
   name: { required: true, message: $t('page.collectionManage.form.name'), trigger: ['blur', 'input'] },
-  namespace: { required: true, message: $t('page.collectionManage.form.namespace'), trigger: ['blur', 'input'] }
+  namespace: { required: true, message: $t('page.collectionManage.form.namespace'), trigger: ['blur', 'input'] },
+  status: { required: true, message: $t('page.collectionManage.form.status'), trigger: ['blur', 'change'] }
 }));
 
 function handleInitModel() {
   if (props.operateType === 'edit' && props.rowData) {
-    const { name, namespace, description } = props.rowData;
-    model.value = { name, namespace, description };
+    const { name, namespace, description, status } = props.rowData;
+    model.value = { name, namespace, description, status };
     return;
   }
 
@@ -97,6 +104,13 @@ async function handleSubmit() {
             type="textarea"
             :autosize="{ minRows: 2, maxRows: 4 }"
             :placeholder="$t('page.collectionManage.form.description')"
+          />
+        </NFormItem>
+        <NFormItem :label="$t('page.collectionManage.status')" path="status">
+          <NSelect
+            v-model:value="model.status"
+            :options="statusOptions"
+            :placeholder="$t('page.collectionManage.form.status')"
           />
         </NFormItem>
       </NForm>

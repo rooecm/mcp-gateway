@@ -14,7 +14,7 @@ import reactor.core.publisher.Mono;
  * Deliberately NOT registered as a Spring bean: a context-level
  * {@code ReactiveAuthenticationManager} bean would be picked up as the
  * default manager by {@code ServerHttpSecurity} and break the HTTP Basic
- * fallback and the console form login. It is instantiated directly in
+ * fallback. It is instantiated directly in
  * {@code SecurityConfig}.
  */
 public class JwtReactiveAuthenticationManager implements ReactiveAuthenticationManager {

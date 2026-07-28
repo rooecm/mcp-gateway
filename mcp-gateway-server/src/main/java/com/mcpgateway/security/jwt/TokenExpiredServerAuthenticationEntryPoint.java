@@ -11,13 +11,15 @@ import reactor.core.publisher.Mono;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Entry point for {@code /manage/**} authentication failures (invalid or
- * expired Bearer token, or missing credentials).
+ * Entry point for {@code /manage/**} Bearer authentication failures (invalid
+ * or expired Bearer token).
  * <p>
  * Per the Soybean Admin frontend contract it responds with HTTP 200 and the
  * {@code ApiResponse} envelope {@code {"code":"9999","msg":"token expired"}},
  * which triggers the frontend silent token-refresh flow instead of a browser
- * Basic-auth prompt.
+ * Basic-auth prompt. Requests without a Bearer header (no credentials or
+ * HTTP Basic failures) are handled by a standard 401 entry point instead;
+ * see {@code SecurityConfig#manageSecurityFilterChain}.
  */
 public class TokenExpiredServerAuthenticationEntryPoint implements ServerAuthenticationEntryPoint {
 

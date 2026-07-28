@@ -26,9 +26,6 @@ spring:
       repositories:
         enabled: false
 
-  thymeleaf:
-    cache: false  # 开发环境关闭缓存
-
 mcp:
   gateway:
     encryption-key: ${GATEWAY_ENCRYPTION_KEY:default-encryption-key-change-me-32ch}

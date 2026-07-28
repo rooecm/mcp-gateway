@@ -30,7 +30,7 @@ declare namespace Api {
     type CollectionList = Api.Common.PaginatingQueryRecord<Collection>;
 
     /** create/update collection params */
-    type CollectionEditParams = CommonType.RecordNullable<Pick<Collection, 'name' | 'description' | 'namespace'>>;
+    type CollectionEditParams = CommonType.RecordNullable<Pick<Collection, 'name' | 'description' | 'namespace' | 'status'>>;
 
     /** collection option for select dropdown */
     type CollectionOption = Pick<Collection, 'id' | 'name'>;

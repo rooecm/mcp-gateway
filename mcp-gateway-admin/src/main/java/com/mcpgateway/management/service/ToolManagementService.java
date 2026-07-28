@@ -143,7 +143,8 @@ public class ToolManagementService {
                     Tool tool = new Tool();
                     tool.setName(request.name());
                     tool.setDisplayName(request.displayName());
-                    tool.setDescription(request.description());
+                    // description 在 DB 为 NOT NULL 且无默认值，前端表单为可选，此处兜底为空串
+                    tool.setDescription(request.description() != null ? request.description() : "");
                     tool.setProtocol(request.protocol());
                     tool.setStatus(hasStatus(request.status()) ? request.status() : "ACTIVE");
                     tool.setTimeoutMs(request.timeoutMs() != null ? request.timeoutMs() : 10000);
@@ -178,7 +179,8 @@ public class ToolManagementService {
                     String oldToolName = existingTool.getName();
                     existingTool.setName(request.name());
                     existingTool.setDisplayName(request.displayName());
-                    existingTool.setDescription(request.description());
+                    // 与 create 保持一致：description 为 null 时兜底为空串，避免 NOT NULL 约束报错
+                    existingTool.setDescription(request.description() != null ? request.description() : "");
                     existingTool.setProtocol(request.protocol());
                     if (hasStatus(request.status())) {
                         existingTool.setStatus(request.status());
@@ -284,9 +286,12 @@ public class ToolManagementService {
         } else if ("MCP_NATIVE".equals(request.protocol())) {
             ToolMcpNative mcpNative = new ToolMcpNative();
             mcpNative.setToolId(toolId);
-            mcpNative.setEndpoint(request.endpoint());
-            mcpNative.setTransport(request.transport());
-            mcpNative.setUpstreamToolName(request.upstreamToolName());
+            // endpoint/transport/upstream_tool_name 在 DB 为 NOT NULL 且无默认值，
+            // 而前端表单对 MCP_NATIVE 协议未强制必填，兜底为空串避免 SQL 报错
+            mcpNative.setEndpoint(request.endpoint() != null ? request.endpoint() : "");
+            mcpNative.setTransport(request.transport() != null ? request.transport() : "");
+            mcpNative.setUpstreamToolName(
+                    request.upstreamToolName() != null ? request.upstreamToolName() : "");
             mcpNative.setBackendAuthType(request.backendAuthType() != null ? request.backendAuthType() : "NONE");
             if (request.backendAuthConfig() != null && !request.backendAuthConfig().isEmpty()) {
                 mcpNative.setBackendAuthConfig(cryptoUtils.encrypt(request.backendAuthConfig()));
@@ -306,8 +311,10 @@ public class ToolManagementService {
                     ToolParamMapping mapping = new ToolParamMapping();
                     mapping.setToolId(toolId);
                     mapping.setMcpParamName(pm.mcpParamName());
-                    mapping.setBackendParamName(pm.backendParamName());
-                    mapping.setParamType(pm.paramType());
+                    // backend_param_name/param_type 在 DB 为 NOT NULL 且无默认值，兜底防御
+                    mapping.setBackendParamName(
+                            pm.backendParamName() != null ? pm.backendParamName() : pm.mcpParamName());
+                    mapping.setParamType(pm.paramType() != null ? pm.paramType() : "string");
                     mapping.setParamDescription(pm.paramDescription());
                     mapping.setParamConstraints(pm.paramConstraints());
                     mapping.setParamLocation(pm.paramLocation());

@@ -3,6 +3,7 @@ package com.mcpgateway.management.service;
 import com.mcpgateway.common.api.PageResult;
 import com.mcpgateway.common.exception.ConflictException;
 import com.mcpgateway.common.exception.ResourceNotFoundException;
+import com.mcpgateway.common.exception.ValidationException;
 import com.mcpgateway.common.port.ToolRegistrationPort;
 import com.mcpgateway.entity.Tool;
 import com.mcpgateway.entity.ToolCollection;
@@ -71,6 +72,10 @@ public class CollectionManagementService {
     }
 
     public Mono<CollectionDto> create(CollectionCreateRequestDto request) {
+        if (isInvalidStatus(request.status())) {
+            return Mono.error(new ValidationException(
+                    "Invalid status: " + request.status() + ". Must be ACTIVE or INACTIVE"));
+        }
         return toolCollectionRepository.findByNamespace(request.namespace())
                 .hasElement()
                 .flatMap(exists -> {
@@ -82,18 +87,25 @@ public class CollectionManagementService {
                     collection.setName(request.name());
                     collection.setDescription(request.description());
                     collection.setNamespace(request.namespace());
-                    collection.setStatus("ACTIVE");
+                    collection.setStatus(hasStatus(request.status()) ? request.status() : "ACTIVE");
                     collection.setCreatedAt(LocalDateTime.now());
                     return toolCollectionRepository.save(collection).map(this::toDto);
                 });
     }
 
     public Mono<CollectionDto> update(Long id, CollectionCreateRequestDto request) {
+        if (isInvalidStatus(request.status())) {
+            return Mono.error(new ValidationException(
+                    "Invalid status: " + request.status() + ". Must be ACTIVE or INACTIVE"));
+        }
         return toolCollectionRepository.findById(id)
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException("Collection not found: " + id)))
                 .flatMap(collection -> {
                     collection.setName(request.name());
                     collection.setDescription(request.description());
+                    if (hasStatus(request.status())) {
+                        collection.setStatus(request.status());
+                    }
                     collection.setUpdatedAt(LocalDateTime.now());
                     return toolCollectionRepository.save(collection).map(this::toDto);
                 });
@@ -141,5 +153,19 @@ public class CollectionManagementService {
                 collection.getCreatedAt(),
                 collection.getUpdatedAt()
         );
+    }
+
+    /**
+     * 判断请求是否显式提供了 status（非 null 且非空串）。
+     */
+    private boolean hasStatus(String status) {
+        return status != null && !status.isEmpty();
+    }
+
+    /**
+     * 校验 status 取值：为空视为未提供（合法），非空时仅允许 ACTIVE/INACTIVE。
+     */
+    private boolean isInvalidStatus(String status) {
+        return hasStatus(status) && !"ACTIVE".equals(status) && !"INACTIVE".equals(status);
     }
 }
