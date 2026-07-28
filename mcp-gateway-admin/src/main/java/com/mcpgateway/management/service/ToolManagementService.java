@@ -79,7 +79,10 @@ public class ToolManagementService {
             return Mono.error(new ValidationException(
                     "Invalid protocol: " + request.protocol() + ". Must be HTTP or MCP_NATIVE"));
         }
-
+        if (request.collectionIds() == null || request.collectionIds().isEmpty()) {
+            return Mono.error(new ValidationException("At least one collectionId is required"));
+        }
+    
         return toolRepository.findByName(request.name())
                 .hasElement()
                 .flatMap(nameExists -> {
@@ -112,6 +115,9 @@ public class ToolManagementService {
     }
 
     public Mono<ToolDto> update(Long id, ToolCreateRequestDto request) {
+        if (request.collectionIds() == null || request.collectionIds().isEmpty()) {
+            return Mono.error(new ValidationException("At least one collectionId is required"));
+        }
         return toolRepository.findById(id)
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException("Tool not found: " + id)))
                 .flatMap(existingTool -> {

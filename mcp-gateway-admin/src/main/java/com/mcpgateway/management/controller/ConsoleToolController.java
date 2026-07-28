@@ -13,6 +13,7 @@ import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -47,7 +48,12 @@ public class ConsoleToolController {
                 .collectList()
                 .doOnNext(tools -> model.addAttribute("tools", tools))
                 .then(toolCollectionRepository.findAll().collectList())
-                .doOnNext(collections -> model.addAttribute("collections", collections))
+                .doOnNext(collections -> {
+                    model.addAttribute("collections", collections);
+                    Map<Long, String> collectionNames = collections.stream()
+                            .collect(Collectors.toMap(c -> c.getId(), c -> c.getName()));
+                    model.addAttribute("collectionNames", collectionNames);
+                })
                 .then(Mono.just("tools"));
     }
 

@@ -140,6 +140,7 @@
                                 <th>ID</th>
                                 <th>名称</th>
                                 <th>显示名称</th>
+                                <th>所属集合</th>
                                 <th>协议</th>
                                 <th>状态</th>
                                 <th>Endpoint</th>
@@ -153,6 +154,10 @@
                                 <td th:text="${tool.id}"></td>
                                 <td><code th:text="${tool.name}"></code></td>
                                 <td th:text="${tool.displayName}"></td>
+                                <td>
+                                    <span th:each="cid : ${tool.collectionIds}" class="badge bg-secondary me-1"
+                                          th:text="${collectionNames[cid]}"></span>
+                                </td>
                                 <td>
                                     <span class="badge"
                                           th:classappend="${tool.protocol == 'HTTP'} ? 'bg-primary' : 'bg-info'"
@@ -175,7 +180,7 @@
                                 </td>
                             </tr>
                             <tr th:if="${#lists.isEmpty(tools)}">
-                                <td colspan="9" class="text-center text-muted">暂无工具</td>
+                                <td colspan="10" class="text-center text-muted">暂无工具</td>
                             </tr>
                         </tbody>
                     </table>

@@ -102,15 +102,15 @@ public class McpToolRegistrationService implements ToolRegistrationPort {
                                     tool.getName(), tool.getDescription(), schemaJson);
                             return toolServerPort.addTool(toolDef, handlerFactory.create(tool))
                                     .then(toolServerPort.notifyToolsListChanged());
-                        })
-                        .doOnSuccess(v -> log.info(
-                                "Dynamically registered MCP tool '{}' (protocol={}, id={})",
-                                tool.getName(), tool.getProtocol(), tool.getId()))
-                        .onErrorResume(e -> {
-                            log.error("Failed to dynamically register tool '{}': {}",
-                                    tool.getName(), e.getMessage(), e);
-                            return Mono.empty();
-                        }));
+                        }))
+                .doOnSuccess(v -> log.info(
+                        "Dynamically registered MCP tool '{}' (protocol={}, id={})",
+                        tool.getName(), tool.getProtocol(), tool.getId()))
+                .onErrorResume(e -> {
+                    log.error("Failed to dynamically register tool '{}': {}",
+                            tool.getName(), e.getMessage(), e);
+                    return Mono.empty();
+                });
     }
 
     /**

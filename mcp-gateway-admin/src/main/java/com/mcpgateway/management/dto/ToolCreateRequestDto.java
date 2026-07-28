@@ -1,8 +1,13 @@
 package com.mcpgateway.management.dto;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
+import com.fasterxml.jackson.annotation.JsonFormat;
+
 import java.util.List;
 
 public record ToolCreateRequestDto(
+    @JsonAlias({"collectionId"})
+    @JsonFormat(with = JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
     List<Long> collectionIds,
     String name,
     String displayName,
