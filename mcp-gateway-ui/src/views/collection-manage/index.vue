@@ -1,5 +1,5 @@
 <script setup lang="tsx">
-import { reactive } from 'vue';
+import { reactive, ref } from 'vue';
 import { NButton, NTag } from 'naive-ui';
 import { fetchDeleteCollection, fetchGetCollectionList } from '@/service/api';
 import { defaultTransform, useNaivePaginatedTable, useTableOperate } from '@/hooks/common/table';
@@ -7,6 +7,7 @@ import { useAppStore } from '@/store/modules/app';
 import { $t } from '@/locales';
 import CollectionSearch from './modules/search.vue';
 import CollectionOperateDrawer from './modules/operate-drawer.vue';
+import ToolListModal from './modules/tool-list-modal.vue';
 
 const appStore = useAppStore();
 
@@ -55,9 +56,12 @@ const { loading, data, columns, columnChecks, getData, getDataByPage, mobilePagi
         key: 'operate',
         title: $t('common.operate'),
         align: 'center',
-        width: 130,
+        width: 180,
         render: row => (
           <div class="flex-center gap-8px">
+            <NButton type="info" ghost size="small" onClick={() => handleViewTools(row)}>
+              {$t('page.collectionManage.tools')}
+            </NButton>
             <NButton type="primary" ghost size="small" onClick={() => handleEdit(row.id)}>
               {$t('common.edit')}
             </NButton>
@@ -72,6 +76,14 @@ const { loading, data, columns, columnChecks, getData, getDataByPage, mobilePagi
 
 const { drawerVisible, operateType, editingData, handleAdd, handleEdit, checkedRowKeys, onBatchDeleted, onDeleted } =
   useTableOperate(data, 'id', getData);
+
+const toolListVisible = ref(false);
+const viewingCollection = ref<Api.CollectionManage.Collection | null>(null);
+
+function handleViewTools(row: Api.CollectionManage.Collection) {
+  viewingCollection.value = row;
+  toolListVisible.value = true;
+}
 
 function handleDelete(id: number) {
   window.$dialog?.warning({
@@ -148,6 +160,7 @@ function handleReset() {
       :row-data="editingData"
       @submitted="getDataByPage"
     />
+    <ToolListModal v-model:visible="toolListVisible" :collection="viewingCollection" />
   </div>
 </template>
 

@@ -10,6 +10,7 @@ import com.mcpgateway.entity.ToolCollection;
 import com.mcpgateway.entity.ToolCollectionMapping;
 import com.mcpgateway.management.dto.CollectionCreateRequestDto;
 import com.mcpgateway.management.dto.CollectionDto;
+import com.mcpgateway.management.dto.CollectionToolDto;
 import com.mcpgateway.repository.ToolCollectionMappingRepository;
 import com.mcpgateway.repository.ToolCollectionRepository;
 import com.mcpgateway.repository.ToolRepository;
@@ -141,6 +142,36 @@ public class CollectionManagementService {
                 .flatMap(toolId -> toolRepository.findById(toolId)
                         .flatMap(tool -> toolRegistrationService.reregisterTool(tool, tool.getName())))
                 .then();
+    }
+
+    /**
+     * 查询指定集合下关联的全部工具，供前端弹框展示使用。
+     *
+     * <p>集合不存在时返回 {@link ResourceNotFoundException}；无关联工具时返回空列表。
+     *
+     * @param id 集合 ID
+     * @return 集合下的工具精简视图列表
+     */
+    public Flux<CollectionToolDto> listToolsByCollectionId(Long id) {
+        return toolCollectionRepository.findById(id)
+                .switchIfEmpty(Mono.error(new ResourceNotFoundException("Collection not found: " + id)))
+                .flatMapMany(collection -> toolCollectionMappingRepository.findByCollectionId(id)
+                        .map(ToolCollectionMapping::getToolId)
+                        .collectList()
+                        .flatMapMany(toolIds -> toolIds.isEmpty()
+                                ? Flux.empty()
+                                : toolRepository.findAllById(toolIds))
+                        .map(this::toCollectionToolDto));
+    }
+
+    private CollectionToolDto toCollectionToolDto(Tool tool) {
+        return new CollectionToolDto(
+                tool.getId(),
+                tool.getName(),
+                tool.getDisplayName(),
+                tool.getDescription(),
+                tool.getProtocol(),
+                tool.getStatus());
     }
 
     private CollectionDto toDto(ToolCollection collection) {

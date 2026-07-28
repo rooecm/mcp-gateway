@@ -623,6 +623,8 @@ declare namespace App {
           status: string;
           createdAt: string;
           updatedAt: string;
+          toolList: string;
+          tools: string;
           statusType: {
             active: string;
             inactive: string;

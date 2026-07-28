@@ -34,5 +34,15 @@ declare namespace Api {
 
     /** collection option for select dropdown */
     type CollectionOption = Pick<Collection, 'id' | 'name'>;
+
+    /** tool item under a collection */
+    interface CollectionTool {
+      id: number;
+      name: string;
+      displayName: string | null;
+      description: string | null;
+      protocol: Api.ToolManage.ToolProtocol;
+      status: Api.ToolManage.ToolStatus;
+    }
   }
 }

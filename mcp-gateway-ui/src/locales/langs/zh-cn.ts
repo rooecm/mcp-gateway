@@ -369,6 +369,8 @@ const local: App.I18n.Schema = {
       status: '状态',
       createdAt: '创建时间',
       updatedAt: '更新时间',
+      toolList: '工具列表',
+      tools: '工具',
       statusType: {
         active: '启用',
         inactive: '停用'

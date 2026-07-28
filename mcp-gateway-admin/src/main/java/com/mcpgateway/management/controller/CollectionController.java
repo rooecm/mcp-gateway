@@ -4,6 +4,7 @@ import com.mcpgateway.common.api.ApiResponse;
 import com.mcpgateway.common.api.PageResult;
 import com.mcpgateway.management.dto.CollectionCreateRequestDto;
 import com.mcpgateway.management.dto.CollectionDto;
+import com.mcpgateway.management.dto.CollectionToolDto;
 import com.mcpgateway.management.dto.IdNameDto;
 import com.mcpgateway.management.service.CollectionManagementService;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -47,6 +48,16 @@ public class CollectionController {
     public Mono<ApiResponse<List<IdNameDto>>> listAllOptions() {
         return collectionManagementService.listAll()
                 .map(collection -> new IdNameDto(collection.id(), collection.name()))
+                .collectList()
+                .map(ApiResponse::ok);
+    }
+
+    /**
+     * 查询指定集合下关联的工具列表（不分页），供前端弹框展示使用。
+     */
+    @GetMapping("/{id}/tools")
+    public Mono<ApiResponse<List<CollectionToolDto>>> listToolsByCollection(@PathVariable Long id) {
+        return collectionManagementService.listToolsByCollectionId(id)
                 .collectList()
                 .map(ApiResponse::ok);
     }

@@ -17,6 +17,14 @@ export function fetchGetAllCollections() {
   });
 }
 
+/** 获取集合下关联的工具列表 */
+export function fetchGetCollectionTools(id: number) {
+  return request<Api.CollectionManage.CollectionTool[]>({
+    url: `/manage/collections/${id}/tools`,
+    method: 'get'
+  });
+}
+
 /** 新增集合 */
 export function fetchCreateCollection(data: Api.CollectionManage.CollectionEditParams) {
   return request<Api.CollectionManage.Collection>({

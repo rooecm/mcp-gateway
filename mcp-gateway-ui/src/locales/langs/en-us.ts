@@ -373,6 +373,8 @@ const local: App.I18n.Schema = {
       status: 'Status',
       createdAt: 'Created At',
       updatedAt: 'Updated At',
+      toolList: 'Tool List',
+      tools: 'Tools',
       statusType: {
         active: 'Active',
         inactive: 'Inactive'

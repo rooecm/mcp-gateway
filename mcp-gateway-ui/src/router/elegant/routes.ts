@@ -69,7 +69,7 @@ export const generatedRoutes: GeneratedRoute[] = [
       title: 'collection-manage',
       i18nKey: 'route.collection-manage',
       icon: 'mdi:folder-multiple-outline',
-      order: 3
+      order: 2
     }
   },
   {
@@ -138,7 +138,7 @@ export const generatedRoutes: GeneratedRoute[] = [
       title: 'tool-manage',
       i18nKey: 'route.tool-manage',
       icon: 'mdi:tools',
-      order: 2
+      order: 3
     }
   }
 ];
